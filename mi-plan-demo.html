@@ -115,7 +115,7 @@
   <div class="dos" id="dos"></div>
 
   <p class="nota" id="nota"></p>
-  <button type="button" class="btn" id="subir">Ver planes y subir cuando quieras</button>
+  <button type="button" class="btn" id="subir">Ver cómo activar mi plan</button>
   <button type="button" class="btn claro" id="recordar">Avísame 2 días antes</button>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -131,11 +131,11 @@
   function suma(d, n) { return new Date(d.getTime() + n * DIA); }
   function hastaDias(a, b) { return Math.round((b.getTime() - a.getTime()) / DIA); }
 
-  var LIM = { productos: 10, videos: 1 };
+  var LIM = { productos: 5000, videos: 1000 };
   var ESCENARIOS = {
-    d2: { n: 'Prueba, día 2', tipo: 'prueba', total: 7, dia: 2, prod: 4, vid: 0, plan: 'Emprendedor' },
-    d6: { n: 'Prueba, día 6', tipo: 'prueba', total: 7, dia: 6, prod: 9, vid: 1, plan: 'Emprendedor' },
-    gratis: { n: 'Ya en plan Gratis', tipo: 'gratis', prod: 10, vid: 1, plan: 'Gratis' }
+    d2: { n: 'Prueba, día 2', tipo: 'prueba', total: 7, dia: 2, prod: 4, vid: 0, plan: 'Ventas Link' },
+    d6: { n: 'Prueba, día 6', tipo: 'prueba', total: 7, dia: 6, prod: 9, vid: 1, plan: 'Ventas Link' },
+    vencido: { n: 'Prueba terminada', tipo: 'vencido', prod: 12, vid: 1, plan: 'Ventas Link' }
   };
   var actual = 'd6';
 
@@ -156,43 +156,43 @@
       var urgente = quedan <= 2;
       hero.appendChild(el('small', { text: 'Tu prueba de ' + s.plan }));
       hero.appendChild(el('div', { class: 'grande', text: quedan === 0 ? 'Termina hoy' : quedan === 1 ? 'Queda 1 día' : 'Quedan ' + quedan + ' días' }));
-      hero.appendChild(el('p', { text: 'Termina el ' + fecha(fin).toLowerCase() + '. Después vuelves al plan Gratis automáticamente. No se cobra nada.' }));
+      hero.appendChild(el('p', { text: 'Termina el ' + fecha(fin).toLowerCase() + '. Después, si no pagas, tu tienda queda en solo lectura. No se cobra nada por sorpresa.' }));
       var b = el('div', { class: 'barra' + (urgente ? ' alerta' : ''), role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(s.total), 'aria-valuenow': String(s.dia), 'aria-label': 'Días de tu prueba' }); var i = el('i'); i.style.width = pct + '%'; b.appendChild(i); hero.appendChild(b);
       hero.appendChild(el('p', { text: 'Día ' + s.dia + ' de ' + s.total }));
       var aviso = suma(fin, -2), pasoAviso = hastaDias(hoy, aviso) <= 0;
       mapa.appendChild(nodo('hecho', '✓', 'Empezaste tu prueba', fecha(inicio), 'Probaste todas las funciones de ' + s.plan + '.'));
       mapa.appendChild(nodo(pasoAviso ? 'hecho' : '', pasoAviso ? '✓' : '·', 'Te avisamos', fecha(aviso), 'Un recordatorio 2 días antes, para que decidas con calma.'));
       mapa.appendChild(nodo('aqui', String(s.dia), 'Estás aquí', fecha(hoy), quedan + (quedan === 1 ? ' día' : ' días') + ' para el cambio.', 'HOY'));
-      mapa.appendChild(nodo('', '→', 'Termina la prueba', fecha(fin), 'Vuelves al plan Gratis. Tus productos no se borran.'));
-      mapa.appendChild(nodo('fin', '∞', 'Plan Gratis', 'Sin fecha de fin', 'Tu tienda sigue activa para siempre, con hasta ' + LIM.productos + ' productos.'));
+      mapa.appendChild(nodo('', '→', 'Termina la prueba', fecha(fin), 'Tu tienda queda en solo lectura. Tus productos no se borran.'));
+      mapa.appendChild(nodo('fin', '↑', 'Pagar tu plan', null, 'Ventas Link: $4.99 al mes o $59.88 al año. Así sigues creando y editando.'));
       $('h-cambia').textContent = 'El ' + fecha(fin).toLowerCase() + ' cambia esto';
-      $('nota').textContent = 'No necesitas tarjeta y no hay cobro automático. Si quieres seguir con más productos, tú eliges el plan.';
+      $('nota').textContent = 'No se cobra nada por sorpresa. Para seguir creando y editando, pagas en Hotmart: $4.99 al mes o $59.88 al año.';
       $('recordar').hidden = false;
     } else {
       hero.appendChild(el('small', { text: 'Tu plan actual' }));
-      hero.appendChild(el('div', { class: 'grande', text: 'Gratis, sin fecha de fin' }));
-      hero.appendChild(el('p', { text: 'Tu tienda está activa. El plan Gratis no vence: lo único que se acaba son los cupos de abajo.' }));
-      mapa.appendChild(nodo('hecho', '✓', 'Tu prueba terminó', null, 'Volviste al plan Gratis sin cobro.'));
-      mapa.appendChild(nodo('aqui', '★', 'Estás aquí: plan Gratis', null, 'Hasta ' + LIM.productos + ' productos y 1 videoclip.', 'HOY'));
-      mapa.appendChild(nodo('fin', '↑', 'Cuando quieras crecer', null, 'Sube a Emprendedor o Profesional y se abren más productos, videoclips, estadísticas y fotos.'));
+      hero.appendChild(el('div', { class: 'grande', text: 'Prueba terminada' }));
+      hero.appendChild(el('p', { text: 'Tu tienda sigue visible para tus clientas. Para crear o editar, activa tu plan.' }));
+      mapa.appendChild(nodo('hecho', '✓', 'Tu prueba terminó', null, 'No se cobró nada. Tu tienda sigue visible.'));
+      mapa.appendChild(nodo('aqui', '★', 'Estás aquí: solo lectura', null, 'Tus clientas siguen comprando. Tú puedes ver, pero no crear ni editar.', 'HOY'));
+      mapa.appendChild(nodo('fin', '↑', 'Cuando quieras seguir', null, 'Activa Ventas Link y vuelves a crear y editar al instante.'));
       $('h-cambia').textContent = 'Qué incluye cada nivel';
-      $('nota').textContent = 'Subir de plan es siempre decisión tuya. Nunca borramos tus productos por llegar al límite.';
+      $('nota').textContent = 'Pagar es decisión tuya. Nunca borramos tus productos.';
       $('recordar').hidden = true;
     }
     var med = $('medidores'); med.textContent = '';
-    var datos = [['Productos', s.prod, LIM.productos, 'en el plan Gratis'], ['Videoclips', s.vid, LIM.videos, 'en el plan Gratis']];
+    var datos = [['Productos', s.prod, LIM.productos, 'en tu plan'], ['Videoclips', s.vid, LIM.videos, 'en tu plan']];
     datos.forEach(function (d) {
       var lleno = d[1] >= d[2], t = el('div', { class: 'tarj med' + (lleno ? ' lleno' : '') });
       t.appendChild(el('div', { class: 'fila' }, [el('span', { text: d[0] }), el('span', { text: d[1] + ' de ' + d[2] })]));
       var tubo = el('div', { class: 'tubo' }); var ii = el('i'); ii.style.width = Math.min(100, d[1] / d[2] * 100) + '%'; tubo.appendChild(ii); t.appendChild(tubo);
-      t.appendChild(el('small', { text: lleno ? 'Llegaste al límite ' + d[3] + '. Para agregar más, sube de plan.' : 'Te quedan ' + (d[2] - d[1]) + ' ' + d[3] + '.' }));
+      t.appendChild(el('small', { text: lleno ? 'Llegaste al límite ' + d[3] + '. Para seguir, activa tu plan.' : 'Te quedan ' + (d[2] - d[1]) + ' ' + d[3] + '.' }));
       med.appendChild(t);
     });
-    var cm = el('div', { class: 'tarj' }); cm.appendChild(el('p', { text: enPrueba ? 'Durante tu prueba tienes los cupos de ' + s.plan + ' (más productos y videoclips). Al terminar, vale lo de arriba.' : 'Mejorar fotos, estadísticas detalladas y más cupos llegan con los planes de pago.', style: 'font-size:14px' })); med.appendChild(cm);
+    var cm = el('div', { class: 'tarj' }); cm.appendChild(el('p', { text: enPrueba ? 'Durante tu prueba tienes todas las funciones de ' + s.plan + '. Al terminar, vale lo de arriba.' : 'Con tu plan activo tienes todas las funciones.', style: 'font-size:14px' })); med.appendChild(cm);
 
     var dos = $('dos'); dos.textContent = '';
     var mant = ['Tu tienda y su enlace', 'Todos tus productos y pedidos', 'Tu camino de éxito y frases', 'Tus ventas anteriores'];
-    var paus = ['Agregar más de ' + LIM.productos + ' productos', 'Más de 1 videoclip', 'Editor de fotos: luz, fondo y recorte', 'Estadísticas detalladas'];
+    var paus = ['Crear y editar productos', 'Subir videoclips', 'Editor de fotos y plantillas', 'Estadísticas y reporte mensual'];
     dos.appendChild(el('div', { class: 'tarj' }, [el('h3', { text: 'Se mantiene' }), el('ul', {}, mant.map(function (x) { return el('li', { text: x }); }))]));
     dos.appendChild(el('div', { class: 'tarj pausa' }, [el('h3', { text: 'Se pausa' }), el('ul', {}, paus.map(function (x) { return el('li', { text: x }); }))]));
     [].slice.call($('esc').querySelectorAll('button')).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === actual)); });
