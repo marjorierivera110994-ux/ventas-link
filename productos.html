@@ -281,7 +281,7 @@
     </div>
 
     <div class="bloque" id="b-oferta">
-      <div class="bloqueado-plan" id="oferta-bloq" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8zM7.5 7.5h.01"/></svg></span><span><b>Ofertas con fecha</b>Disponible en el plan Emprendedor. <a href="mi-plan-demo.html" id="a-plan">Ver mi plan</a></span></div>
+      <div class="bloqueado-plan" id="oferta-bloq" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8zM7.5 7.5h.01"/></svg></span><span><b>Ofertas con fecha</b>Disponible con Ventas Link. <a href="mi-plan-demo.html" id="a-plan">Ver mi plan</a></span></div>
       <div id="oferta-caja">
         <label class="interruptor"><span><b>Poner en oferta</b><small>Un descuento real, con fecha de fin.</small></span><input type="checkbox" id="f-oferta"><span class="sw" aria-hidden="true"></span></label>
         <div id="oferta-campos" hidden style="display:grid;gap:12px;margin-top:12px">
@@ -350,7 +350,7 @@
   <p id="pro-nota"></p>
   <p class="aviso" id="pro-error" role="alert" hidden></p>
   <div class="acciones">
-    <button type="button" class="btn magia" id="b-probar-pro">Probar Profesional gratis 7 días</button>
+    <button type="button" class="btn magia" id="b-probar-pro">Probar 7 días gratis</button>
     <a class="btn claro" id="a-pro-planes" href="mi-plan-demo.html">Ver los planes</a>
     <button type="button" class="link" id="b-pro-no" style="justify-self:center">Ahora no</button>
   </div>
@@ -372,7 +372,7 @@
   var F = null;            /* estado del formulario: { prod, foto: { blob, ext, tipo, url } | null, quitarFoto, variantes: [] } */
   var guardando = false, borrando = false;
   var VISTAS = ['v-carga', 'v-sin', 'v-error', 'v-lista', 'v-form'];
-  var NOMBRE_PLAN = { gratis: 'Gratis', emprendedor: 'Emprendedor', profesional: 'Profesional' };
+  var NOMBRE_PLAN = { sin_plan: 'Solo lectura', profesional: 'Ventas Link' };
   var ICONO_BOLSO = '<svg viewBox="0 0 24 24" fill="none" stroke="#6a1fd0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg>';
 
   function ver(id) { VISTAS.forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
@@ -389,7 +389,7 @@
   function precioFinal(p) { return p.oferta_pct && p.oferta_hasta && new Date(p.oferta_hasta) > new Date() ? Math.round(p.precio * (100 - p.oferta_pct)) / 100 : null; }
   function secNombre(id) { for (var i = 0; i < D.secciones.length; i++) if (D.secciones[i].id === id) return D.secciones[i].nombre; return ''; }
   function limite() { return D.plan && D.plan.limites ? D.plan.limites.productos : 10; }
-  function esGratis() { return !D.plan || D.plan.plan === 'gratis'; }
+  function esGratis() { return !D.plan || D.plan.plan !== 'profesional'; }
   function fallo(e) { return VL._fallo(e).mensaje; }
   /* Dentro de la app, los enlaces al plan cambian de pestaña en vez de salir de la app. */
   function irPlan(e) { try { if (window.parent !== window && window.parent.__app) { e.preventDefault(); window.parent.__app.ir('plan'); } } catch (x) { /* abre el enlace normal */ } }
@@ -420,13 +420,13 @@
   function pintarLista() {
     var n = D.productos.length, max = limite(), pct = Math.min(100, Math.round(n / max * 100));
     $('sub-tienda').textContent = D.tienda.nombre;
-    $('cupo-plan').textContent = NOMBRE_PLAN[D.plan ? D.plan.plan : 'gratis'] || 'Gratis';
+    $('cupo-plan').textContent = NOMBRE_PLAN[D.plan ? D.plan.plan : 'sin_plan'] || 'Solo lectura';
     $('cupo-n').textContent = n + ' / ' + max;
     $('tubo').setAttribute('aria-valuemax', String(max)); $('tubo').setAttribute('aria-valuenow', String(n));
     $('tubo').classList.toggle('lleno', n >= max); requestAnimationFrame(function () { $('tubo-i').style.width = pct + '%'; });
     var nota = $('cupo-nota'); nota.textContent = '';
     if (n >= max) { nota.appendChild(document.createTextNode('Llegaste al máximo de tu plan. ')); nota.appendChild(el('a', { href: 'mi-plan-demo.html', text: 'Ver cómo subir más', onclick: irPlan })); nota.hidden = false; }
-    else if (D.plan && D.plan.origen === 'prueba') { nota.textContent = 'Estás en tu prueba de ' + (NOMBRE_PLAN[D.plan.plan] || '') + '. Al terminar sigues con el plan Gratis y no se borra nada.'; nota.hidden = false; }
+    else if (D.plan && D.plan.origen === 'prueba') { nota.textContent = 'Estás en tu prueba de ' + (NOMBRE_PLAN[D.plan.plan] || '') + '. Al terminar, si no pagas, tu tienda queda en solo lectura. No se borra nada.'; nota.hidden = false; }
     else nota.hidden = true;
     $('b-nuevo').disabled = n >= max; $('b-nuevo').hidden = n === 0;
     $('cupo').hidden = n === 0;
@@ -607,7 +607,7 @@
 
   /* ---------- Videoclip del producto: el plan marca cuántos videos y cuántos segundos ---------- */
   var SEG_PLAN = { gratis: 15, emprendedor: 15, profesional: 20 }, VIDEOS_PLAN = { gratis: 1, emprendedor: 300, profesional: 1000 };
-  function planClave() { return D.plan || 'gratis'; }
+  function planClave() { return 'profesional'; } /* un solo plan: Ventas Link */
   function videoUrl(ruta) { return (window.VL_CONFIG || {}).url + '/storage/v1/object/public/videos/' + String(ruta).split('/').map(encodeURIComponent).join('/'); }
   function subirVideo(v) {
     var ruta = D.tienda.id + '/v/' + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)) + '.' + v.ext;
@@ -625,7 +625,7 @@
     var f = e.target.files[0]; e.target.value = ''; aviso('e-video', ''); if (!f || !F) return;
     if (['video/mp4', 'video/webm', 'video/quicktime'].indexOf(f.type) < 0) { aviso('e-video', 'Ese video no sirve. Usa MP4, WebM o MOV.'); return; }
     if (f.size > 12 * 1048576) { aviso('e-video', 'El video pesa demasiado. El máximo es 12 MB. Grábalo más corto o con menos calidad.'); return; }
-    if (videosUsados() >= VIDEOS_PLAN[planClave()]) { aviso('e-video', 'Ya usaste tus ' + VIDEOS_PLAN[planClave()] + ' videoclips del plan. Quita uno o sube de plan.'); return; }
+    if (videosUsados() >= VIDEOS_PLAN[planClave()]) { aviso('e-video', 'Ya usaste tus ' + VIDEOS_PLAN[planClave()] + ' videoclips del plan. Quita uno para subir otro.'); return; }
     var url = URL.createObjectURL(f), v = document.createElement('video');
     v.preload = 'metadata'; v.muted = true;
     v.onloadedmetadata = function () {
@@ -791,12 +791,12 @@
       if (!r.ok) throw r;
       return VL.miPlan();
     }).then(function (p) {
-      b.disabled = false; b.textContent = 'Probar Profesional gratis 7 días';
+      b.disabled = false; b.textContent = 'Probar 7 días gratis';
       if (p && p.ok) D.plan = p.plan;
       $('dlg-pro').close(); pintarFoto();
-      toast('¡Listo! Tienes el plan Profesional por 7 días.');
+      toast('¡Listo! Tu prueba de 7 días ya empezó.');
       editarFoto();
-    }).catch(function (e) { b.disabled = false; b.textContent = 'Probar Profesional gratis 7 días'; $('pro-error').textContent = (e && e.mensaje) || 'No pudimos activar la prueba. Inténtalo de nuevo.'; $('pro-error').hidden = false; });
+    }).catch(function (e) { b.disabled = false; b.textContent = 'Probar 7 días gratis'; $('pro-error').textContent = (e && e.mensaje) || 'No pudimos activar la prueba. Inténtalo de nuevo.'; $('pro-error').hidden = false; });
   });
   $('b-quitar-foto').addEventListener('click', function () { if (F.foto) { URL.revokeObjectURL(F.foto.url); F.foto = null; } F.quitarFoto = true; pintarFoto(); });
   $('in-camara').addEventListener('change', alElegirFoto); $('in-galeria').addEventListener('change', alElegirFoto);
