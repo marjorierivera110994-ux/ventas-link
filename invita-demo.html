@@ -98,7 +98,7 @@
 <main class="app">
   <p class="demo" role="note">Demostración · datos de ejemplo</p>
   <h1>Invita y <em>gana</em></h1>
-  <p class="sub">Por cada vendedor que invites y publique su primer producto, <b>ganas 30 días de plan Emprendedor</b>. Tu invitado también recibe 30 días.</p>
+  <p class="sub">Por cada vendedor que invites y publique su primer producto, <b>ganas 30 días de Ventas Link</b>. Tu invitado también recibe 30 días.</p>
 
   <div class="tarjeta negra">
     <p style="font-size:13px;opacity:.8;font-weight:600">Tu enlace de invitación</p>
@@ -116,7 +116,7 @@
     <div class="caja"><small>Invitaciones enviadas</small><b id="n-env">0</b></div>
     <div class="caja"><small>Se registraron</small><b id="n-reg">0</b></div>
     <div class="caja pist"><small>Ya publicaron su 1.er producto</small><b id="n-act">0</b></div>
-    <div class="caja lima"><small>Días de Emprendedor ganados</small><b id="n-dias">0</b></div>
+    <div class="caja lima"><small>Días de Ventas Link ganados</small><b id="n-dias">0</b></div>
   </div>
   <div class="tarjeta">
     <div class="fila" style="display:flex;justify-content:space-between;font-weight:800;font-size:14px"><span>Premios usados</span><span id="t-prem"></span></div>
@@ -130,14 +130,14 @@
   <h2>Cómo funciona</h2>
   <ol class="pasos">
     <li><div><b>Comparte tu enlace</b>Envíalo a un amigo o a otro vendedor que conozcas.</div></li>
-    <li><div><b>Tu invitado crea su tienda</b>Recibe 30 días de plan Emprendedor desde que se registra.</div></li>
-    <li><div><b>Publica su primer producto</b>Entonces tú ganas 30 días de plan Emprendedor.</div></li>
+    <li><div><b>Tu invitado crea su tienda</b>Recibe 30 días de Ventas Link desde que se registra.</div></li>
+    <li><div><b>Publica su primer producto</b>Entonces tú ganas 30 días de Ventas Link.</div></li>
   </ol>
 
   <details><summary>Reglas del programa <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
     <ol>
       <li>Tu invitado debe registrarse con tu enlace, crear su tienda y <b>publicar su primer producto</b>. Así premiamos negocios reales, no cuentas vacías.</li>
-      <li>Ambos ganan 30 días de plan Emprendedor: tu invitado desde que se registra y tú cuando él publica su primer producto.</li>
+      <li>Ambos ganan 30 días de Ventas Link: tu invitado desde que se registra y tú cuando él publica su primer producto.</li>
       <li>Puedes ganar hasta <b>12 premios</b> (360 días) por cuenta.</li>
       <li>Cada persona, número de WhatsApp o negocio puede ser invitado <b>una sola vez</b>. No valen invitaciones a ti mismo ni cuentas repetidas.</li>
       <li>Los días no se cambian por dinero. Si ya pagas un plan, los días se suman a tu suscripción.</li>
@@ -162,7 +162,7 @@
 
   function toast(m) { var x = $('toast'); x.textContent = m; x.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { x.classList.remove('on'); }, 2800); }
   function esMovil() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }
-  function mensaje() { return 'Hola, uso Ventas Link para vender por WhatsApp con mi catálogo y pedidos ordenados. Si te registras con mi enlace ganas 30 días de plan Emprendedor gratis: ' + ENLACE; }
+  function mensaje() { return 'Hola, uso Ventas Link para vender por WhatsApp con mi catálogo y pedidos ordenados. Si te registras con mi enlace ganas 30 días de Ventas Link gratis: ' + ENLACE; }
   function copiar(txt, ok) {
     function r() { var a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast(ok); } catch (e) { toast('Copia el texto manualmente'); } a.remove(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(ok); }, r); else r();
@@ -173,7 +173,7 @@
     var env = INVITADOS.length, reg = INVITADOS.filter(function (i) { return i.e >= 2; }).length, act = INVITADOS.filter(function (i) { return i.e === 3; }).length, dias = Math.min(act, TOPE) * DIAS;
     $('n-env').textContent = env; $('n-reg').textContent = reg; $('n-act').textContent = act; $('n-dias').textContent = dias;
     $('t-prem').textContent = Math.min(act, TOPE) + ' de ' + TOPE; $('med').style.width = (Math.min(act, TOPE) / TOPE * 100) + '%';
-    $('hasta').innerHTML = ''; if (dias > 0) { $('hasta').appendChild(document.createTextNode('Tienes plan Emprendedor gratis hasta el ')); var b = document.createElement('b'); b.textContent = fechaFin(dias); $('hasta').appendChild(b); $('hasta').appendChild(document.createTextNode('.')); } else $('hasta').textContent = 'Aún no tienes días ganados. Invita a tu primer vendedor.';
+    $('hasta').innerHTML = ''; if (dias > 0) { $('hasta').appendChild(document.createTextNode('Tienes Ventas Link gratis hasta el ')); var b = document.createElement('b'); b.textContent = fechaFin(dias); $('hasta').appendChild(b); $('hasta').appendChild(document.createTextNode('.')); } else $('hasta').textContent = 'Aún no tienes días ganados. Invita a tu primer vendedor.';
     var l = $('lista'); l.textContent = '';
     INVITADOS.forEach(function (i) {
       var fila = document.createElement('div'); fila.className = 'inv';
@@ -196,7 +196,7 @@
   $('msg').addEventListener('input', pintar);
   $('copiar-enlace').addEventListener('click', function () { copiar(ENLACE, 'Enlace copiado'); });
   $('copiar-msg').addEventListener('click', function () { copiar($('msg').value, 'Mensaje copiado'); });
-  $('sim').addEventListener('click', function () { INVITADOS.forEach(function (i) { if (i.n === 'Moda Ana') i.e = 3; }); pintar(); celebrar(); toast('¡Ganaste 30 días de Emprendedor! Cada vendedor que ayudas también crece.'); });
+  $('sim').addEventListener('click', function () { INVITADOS.forEach(function (i) { if (i.n === 'Moda Ana') i.e = 3; }); pintar(); celebrar(); toast('¡Ganaste 30 días de Ventas Link! Cada vendedor que ayudas también crece.'); });
   pintar();
   window.__inv = { INVITADOS: INVITADOS, pintar: pintar, TOPE: TOPE };
 })();

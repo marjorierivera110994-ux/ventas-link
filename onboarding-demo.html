@@ -286,7 +286,7 @@
   function olvidarRespuestas() { try { localStorage.removeItem(LLAVE_R); } catch (e) { /* sin almacenamiento */ } }
   function respuestasCompletas() { return R.nombre.trim().length >= 2 && !!R.tipo && telValido(); }
 
-  /* Programa de invitados: si llegas con un enlace de invitación (#ref=CODIGO) recibes 30 días de plan Emprendedor en vez de 7 */
+  /* Programa de invitados: si llegas con un enlace de invitación (#ref=CODIGO) recibes 30 días de Ventas Link en vez de 7 */
   var REF = null; var INVITADORES = { 'BOUTIQUE-LUNA-7K2': 'Boutique Luna' };
   function leerRef(s) { var m = String(s || '').match(/ref=([A-Za-z0-9-]{3,40})/); return m ? m[1].toUpperCase() : null; }
   try { REF = leerRef(location.hash + '&' + location.search); } catch (e) { REF = null; }
@@ -385,7 +385,7 @@
     var h = el('h1', { 'data-esc': '' }); h.innerHTML = 'Bienvenido a <em>Ventas Link</em>';
     var sub = el('p', { class: 'sub', 'data-esc': '' }); sub.innerHTML = 'Tu tienda en un enlace: <b>lista en 2 minutos</b>, con 3 preguntas rápidas.';
     var mini = el('div', { class: 'mini-tienda', 'data-esc': '', 'aria-hidden': 'true' }); mini.innerHTML = '<div class="mt-ban"><span class="mt-logo">TU</span>Tu tienda</div><div class="mt-prods"><i></i><i></i><i></i></div><span class="mt-wa">Pedido por WhatsApp</span>';
-    var invB = REF ? el('p', { class: 'invita-banner', 'data-esc': '', text: 'Te invitó ' + quienInvita() + ': ganas 30 días de plan Emprendedor, sin tarjeta.' }) : null;
+    var invB = REF ? el('p', { class: 'invita-banner', 'data-esc': '', text: 'Te invitó ' + quienInvita() + ': ganas 30 días de Ventas Link, sin tarjeta.' }) : null;
     var nodo = el('section', { class: 'paso' }, [el('span', { class: 'pildora', 'data-esc': '', text: 'Demostración del recorrido de inicio' }), invB, sticker, h, sub, mini, ul, pie(cta('Empezar', function () { ir('nombre', 1); }), el('p', { class: 'nota centro', text: 'Sin tarjeta. Sin compromiso.' }))]);
     return nodo;
   }
@@ -665,7 +665,7 @@
     var sub = el('p', { class: 'sub' }); sub.innerHTML = 'Tu tienda ya está guardada en <b>Ventas Link</b>. Todo gran negocio empezó así: ahora sube tu primer producto.';
     var enPrueba = PLAN_REAL && PLAN_REAL.origen === 'prueba', hasta = '';
     if (enPrueba) { try { hasta = new Date(PLAN_REAL.vence).toLocaleDateString('es', { day: 'numeric', month: 'long' }); } catch (e) { hasta = ''; } }
-    var planTxt = el('p', { class: 'porque', text: enPrueba ? 'Tu plan: ' + (PLAN_REAL.plan === 'profesional' ? 'Profesional' : 'Emprendedor') + ' · prueba gratis' + (hasta ? ' hasta el ' + hasta : '') + ', sin cobro. Después sigues en el plan Gratis.' : 'Tu plan: Gratis, para siempre. Puedes probar un plan de pago cuando quieras.' });
+    var planTxt = el('p', { class: 'porque', text: enPrueba ? 'Tu plan: ' + 'Ventas Link' + ' · prueba gratis' + (hasta ? ' hasta el ' + hasta : '') + ', sin cobro. Después, si no pagas, tu tienda queda en solo lectura.' : 'Tu prueba de 7 días ya terminó. Activa Ventas Link para seguir editando.' });
     var link = el('div', { class: 'enlace' }, [el('b', { text: enlace.replace(/^https?:\/\//, '') })]);
     var lista = el('ol', { class: 'pasos-sig' }); ['Sube tu primer producto', 'Comparte tu enlace en tus redes', 'Revisa tu camino de éxito cada semana'].forEach(function (x, i) { var li = el('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span>'; li.appendChild(document.createTextNode(x)); lista.appendChild(li); });
     var ira = el('a', { class: 'btn', href: 'app-vendedor.html', style: 'text-decoration:none', text: 'Ir a mi app' });

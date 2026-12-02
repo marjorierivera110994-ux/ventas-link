@@ -441,7 +441,7 @@
     $('v-total').textContent = LISTA.total + (LISTA.total === 1 ? ' cuenta' : ' cuentas');
     if (!LISTA.filas.length) ul.appendChild(el('li', {}, [el('span', { text: LISTA.q ? 'No encontramos a nadie con "' + LISTA.q + '".' : 'Todavía no hay vendedoras.' })]));
     LISTA.filas.forEach(function (f) {
-      var planTxt = !f.tienda_id ? 'Sin tienda todavía' : (f.plan === 'gratis' ? 'Plan Gratis' : 'Plan ' + f.plan.charAt(0).toUpperCase() + f.plan.slice(1)) + (f.prueba_hasta && new Date(f.prueba_hasta) > new Date() && !(f.pagado_hasta && new Date(f.pagado_hasta) > new Date()) ? ' (prueba hasta ' + fecha(f.prueba_hasta) + ')' : '');
+      var planTxt = !f.tienda_id ? 'Sin tienda todavía' : (f.plan === 'profesional' ? 'Ventas Link' : 'Sin plan') + (f.prueba_hasta && new Date(f.prueba_hasta) > new Date() && !(f.pagado_hasta && new Date(f.pagado_hasta) > new Date()) ? ' (prueba hasta ' + fecha(f.prueba_hasta) + ')' : '');
       var datos = el('div', { class: 'datos-v' }, [
         el('span', {}, [el('strong', { text: String(f.productos) }), ' productos']), el('span', {}, [el('strong', { text: String(f.pedidos) }), ' pedidos']),
         f.sin_atender ? el('span', { class: 'alerta-mini', text: f.sin_atender + ' sin responder +2 días' }) : null,
@@ -450,7 +450,7 @@
       var acc = el('div', { class: 'acc' }, [
         el('button', { type: 'button', class: 'chip-btn', text: 'Enviar enlace de acceso', onclick: function (ev) { pedirEnlace(f.email, f.nombre || f.tienda || '', ev.currentTarget); } }),
         f.slug ? el('a', { class: 'chip-btn', href: 't/' + f.slug + '?yo=1', target: '_blank', rel: 'noopener', text: 'Ver tienda' }) : null]);
-      ul.appendChild(el('li', {}, [el('div', { class: 'fila1' }, [el('div', {}, [el('b', { text: f.tienda || f.nombre || f.email }), (f.tienda || f.nombre) ? el('small', { text: (f.tienda && f.nombre ? f.nombre + ' · ' : '') + f.email }) : null]), el('span', { class: 'etq ' + (f.plan && f.plan !== 'gratis' ? '' : 'gris'), text: planTxt })]), datos, acc, el('div', { class: 'enlace-slot' })]));
+      ul.appendChild(el('li', {}, [el('div', { class: 'fila1' }, [el('div', {}, [el('b', { text: f.tienda || f.nombre || f.email }), (f.tienda || f.nombre) ? el('small', { text: (f.tienda && f.nombre ? f.nombre + ' · ' : '') + f.email }) : null]), el('span', { class: 'etq ' + (f.plan === 'profesional' ? '' : 'gris'), text: planTxt })]), datos, acc, el('div', { class: 'enlace-slot' })]));
     });
     var m = $('v-mas'); m.textContent = '';
     if (LISTA.filas.length < LISTA.total) m.appendChild(el('button', { type: 'button', class: 'btn claro', text: 'Ver más', onclick: function () { cargarVendedoras(false); } }));
