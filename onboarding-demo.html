@@ -286,7 +286,7 @@
   function olvidarRespuestas() { try { localStorage.removeItem(LLAVE_R); } catch (e) { /* sin almacenamiento */ } }
   function respuestasCompletas() { return R.nombre.trim().length >= 2 && !!R.tipo && telValido(); }
 
-  /* Programa de invitados: si llegas con un enlace de invitación (#ref=CODIGO) recibes 30 días de Ventas Link en vez de 7 */
+  /* Programa de invitados: si llegas con un enlace de invitación (#ref=CODIGO) recibes un beneficio de invitación */
   var REF = null; var INVITADORES = { 'BOUTIQUE-LUNA-7K2': 'Boutique Luna' };
   function leerRef(s) { var m = String(s || '').match(/ref=([A-Za-z0-9-]{3,40})/); return m ? m[1].toUpperCase() : null; }
   try { REF = leerRef(location.hash + '&' + location.search); } catch (e) { REF = null; }
@@ -385,7 +385,7 @@
     var h = el('h1', { 'data-esc': '' }); h.innerHTML = 'Bienvenido a <em>Ventas Link</em>';
     var sub = el('p', { class: 'sub', 'data-esc': '' }); sub.innerHTML = 'Tu tienda en un enlace: <b>lista en 2 minutos</b>, con 3 preguntas rápidas.';
     var mini = el('div', { class: 'mini-tienda', 'data-esc': '', 'aria-hidden': 'true' }); mini.innerHTML = '<div class="mt-ban"><span class="mt-logo">TU</span>Tu tienda</div><div class="mt-prods"><i></i><i></i><i></i></div><span class="mt-wa">Pedido por WhatsApp</span>';
-    var invB = REF ? el('p', { class: 'invita-banner', 'data-esc': '', text: 'Te invitó ' + quienInvita() + ': ganas 30 días de Ventas Link, sin tarjeta.' }) : null;
+    var invB = REF ? el('p', { class: 'invita-banner', 'data-esc': '', text: 'Te invitó ' + quienInvita() + ': sin tarjeta.' }) : null;
     var nodo = el('section', { class: 'paso' }, [el('span', { class: 'pildora', 'data-esc': '', text: 'Demostración del recorrido de inicio' }), invB, sticker, h, sub, mini, ul, pie(cta('Empezar', function () { ir('nombre', 1); }), el('p', { class: 'nota centro', text: 'Sin tarjeta. Sin compromiso.' }))]);
     return nodo;
   }
