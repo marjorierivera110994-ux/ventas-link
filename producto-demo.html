@@ -156,9 +156,9 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   /* Reglas de los videoclips (hipótesis a validar con costos de almacenamiento y datos) */
-  var PLANES = { gratis: { n: 'Gratis', max: 1, seg: 15 }, emprendedor: { n: 'Emprendedor', max: 300, seg: 15 }, pro: { n: 'Profesional', max: 1000, seg: 20 } };
+  var PLANES = { gratis: { n: 'Sin plan', max: 1, seg: 15 }, pro: { n: 'Ventas Link', max: 1000, seg: 20 } };
   var LIM_MB = 50; var TIPOS = ['video/mp4', 'video/webm', 'video/quicktime'];
-  var estado = { plan: 'emprendedor', usados: { gratis: 0, emprendedor: 3, pro: 12 }, video: null, dur: 0, mb: 0, guardado: false };
+  var estado = { plan: 'pro', usados: { gratis: 0, pro: 12 }, video: null, dur: 0, mb: 0, guardado: false };
 
   function toast(m) { var x = $('toast'); x.textContent = m; x.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { x.classList.remove('on'); }, 2400); }
   function plan() { return PLANES[estado.plan]; }
@@ -219,7 +219,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  function plan() { var b = [].slice.call(document.querySelectorAll('#planes .op')).filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0]; var t = b ? b.textContent.toLowerCase() : ''; return t.indexOf('profes') === 0 ? 'pro' : t.indexOf('emprend') === 0 ? 'emprendedor' : 'gratis'; }
+  function plan() { var b = [].slice.call(document.querySelectorAll('#planes .op')).filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0]; var t = b ? b.textContent.toLowerCase() : ''; return t.indexOf('ventas') === 0 ? 'pro' : 'gratis'; }
   $('ia-desc').addEventListener('click', function () {
     var btn = $('ia-desc'), nota = $('ia-nota'), nombre = $('i-nombre').value.trim();
     nota.className = 'ia-nota';

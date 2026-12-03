@@ -279,7 +279,7 @@
     { id: 'terracota-arena', n: 'Terracota y arena', brand: '#c98d77', bg: '#f6ece0', sur: '#ffffff', txt: '#2b1a12', mut: '#6c5848' },
     { id: 'salvia-crema', n: 'Salvia y crema', brand: '#9cb59a', bg: '#f4f1e8', sur: '#ffffff', txt: '#1b2419', mut: '#5b6658' }
   ];
-  var PLANES = { gratis: 'Gratis', emprendedor: 'Emprendedor', pro: 'Profesional' };
+  var PLANES = { gratis: 'Sin plan', pro: 'Ventas Link' };
 
   function plantillasDe(plan) {
     var r = [], d, p;
@@ -387,7 +387,7 @@
   function miniatura(t, pressed, bloq) {
     var d = DISENOS[t.d], pal = PALETAS[t.p]; var oscuro = !!d.oscuro; var bg = oscuro ? '#131512' : pal.bg; var sur = oscuro ? '#1f231e' : '#fff';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'mini' + (bloq ? ' bloq' : ''); b.setAttribute('aria-pressed', String(pressed));
-    b.setAttribute('aria-label', 'Plantilla ' + d.n + ' ' + pal.n + (bloq ? ', disponible en el plan Profesional' : ''));
+    b.setAttribute('aria-label', 'Plantilla ' + d.n + ' ' + pal.n + (bloq ? ', disponible con Ventas Link' : ''));
     var l = document.createElement('div'); l.className = 'lienzo'; l.style.background = bg; var rr = Math.min(d.r, 10) + 'px';
     l.innerHTML = '<i style="left:4px;right:4px;top:4px;height:20px;border-radius:' + rr + ';background:' + relleno(pal.brand) + '"></i>' +
       '<i style="left:4px;top:28px;width:38%;height:20px;border-radius:' + rr + ';background:' + sur + ';box-shadow:0 0 0 1px rgba(128,128,128,.25)"></i>' +
@@ -399,9 +399,9 @@
   }
   function pintarGaleria() {
     var g = $('galeria'), pag = $('pag'); g.textContent = ''; pag.textContent = '';
-    if (estado.plan === 'gratis') { $('t-plant').textContent = 'El plan Gratis usa el estilo base. Con Emprendedor eliges entre 10 plantillas y con Profesional entre 50.'; g.appendChild(miniatura({ d: 0, p: 0 }, true, false)); return; }
+    if (estado.plan === 'gratis') { $('t-plant').textContent = 'Sin plan, tu tienda usa el estilo base. Con Ventas Link tienes 50 plantillas.'; g.appendChild(miniatura({ d: 0, p: 0 }, true, false)); return; }
     var lista = plantillasDe('pro'); var propias = plantillasDe(estado.plan); var porPag = 10; var paginas = estado.plan === 'pro' ? 5 : 1;
-    $('t-plant').textContent = estado.plan === 'pro' ? '50 plantillas: 10 diseños en 5 paletas. Elige una y ajústala con tus colores.' : '10 plantillas listas. En el plan Profesional hay 50 y una paleta de colores mucho más amplia.';
+    $('t-plant').textContent = estado.plan === 'pro' ? '50 plantillas: 10 diseños en 5 paletas. Elige una y ajústala con tus colores.' : 'Con Ventas Link hay 50 plantillas y una paleta de colores mucho más amplia.';
     var vista = estado.plan === 'pro' ? lista.slice(estado.pagina * porPag, estado.pagina * porPag + porPag) : propias;
     vista.forEach(function (t) { var b = miniatura(t, estado.plantilla.d === t.d && estado.plantilla.p === t.p, false); b.addEventListener('click', function () { estado.plantilla = t; estado.color = null; estado.deco = null; estado.combo = null; pintarTodo(); }); g.appendChild(b); });
     if (estado.plan === 'emprendedor') plantillasDe('pro').filter(function (t) { return t.p !== t.d % 5; }).slice(0, 4).forEach(function (t) { var b = miniatura(t, false, true); b.addEventListener('click', function () { aviso('Esta plantilla es del plan Profesional (50 plantillas).'); }); g.appendChild(b); });
@@ -432,7 +432,7 @@
   }
   function pintarColores() {
     var c = $('colores'); c.textContent = ''; var a = actual(); var libre = estado.plan !== 'gratis'; var sel = estado.combo ? null : a.sel;
-    $('t-color').textContent = estado.plan === 'pro' ? 'Paleta amplia: colores elegantes, matizados, brillantes y metálicos (oro, plata y más), o cualquier color que elijas.' : (libre ? '8 colores para tu marca. Con el plan Profesional tienes una paleta mucho más amplia, con tonos elegantes y metálicos.' : 'El color de marca se personaliza desde el plan Emprendedor.');
+    $('t-color').textContent = estado.plan === 'pro' ? 'Paleta amplia: colores elegantes, matizados, brillantes y metálicos (oro, plata y más), o cualquier color que elijas.' : (libre ? '8 colores para tu marca. Con Ventas Link tienes una paleta mucho más amplia, con tonos elegantes y metálicos.' : 'Con Ventas Link eliges el color de tu marca.');
     var fila;
     if (estado.plan === 'pro') {
       GRUPOS.forEach(function (g) {
@@ -452,7 +452,7 @@
     var c = $('decos'); c.textContent = ''; var a = actual();
     DECOS.forEach(function (d) {
       var permitido = estado.plan === 'pro' || (estado.plan === 'emprendedor' && DECOS_EMP.indexOf(d[0]) >= 0);
-      c.appendChild(boton(d[1] + (permitido ? '' : (estado.plan === 'gratis' ? ' (Emprendedor)' : ' (Profesional)')), a.deco === d[0], function () { estado.deco = d[0]; pintarTodo(); }, !permitido));
+      c.appendChild(boton(d[1] + (permitido ? '' : ' (Ventas Link)'), a.deco === d[0], function () { estado.deco = d[0]; pintarTodo(); }, !permitido));
     });
   }
 
@@ -466,7 +466,7 @@
   function subirImagen(cual, archivo) {
     var err = $('err-img'); err.textContent = '';
     if (!archivo) return;
-    if (estado.plan !== 'pro') { err.textContent = 'Subir logo y portada es del plan Profesional.'; return; }
+    if (estado.plan !== 'pro') { err.textContent = 'Subir logo y portada es de Ventas Link.'; return; }
     if (TIPOS.indexOf(archivo.type) < 0) { err.textContent = 'Ese archivo no sirve. Usa una imagen JPG, PNG o WebP.'; return; }
     if (archivo.size > LIMITES[cual]) { err.textContent = 'La imagen pesa demasiado. El máximo es ' + (LIMITES[cual] / 1048576) + ' MB.'; return; }
     if (estado[cual]) { try { URL.revokeObjectURL(estado[cual]); } catch (e) { /* ok */ } }
@@ -474,7 +474,7 @@
   }
   function pintarImagenes() {
     var pro = estado.plan === 'pro';
-    $('t-img').textContent = pro ? 'Sube el logo o la foto de tu negocio y una portada. Se ven al instante en tu tienda.' : 'Subir tu logo y tu portada es del plan Profesional.';
+    $('t-img').textContent = pro ? 'Sube el logo o la foto de tu negocio y una portada. Se ven al instante en tu tienda.' : 'Subir tu logo y tu portada es de Ventas Link.';
     [['logo', 'vp-logo', 'l-logo', 'in-logo', 'q-logo'], ['portada', 'vp-port', 'l-port', 'in-port', 'q-port']].forEach(function (x) {
       var vp = $(x[1]); vp.textContent = '';
       if (estado[x[0]]) { var im = document.createElement('img'); im.src = estado[x[0]]; im.alt = ''; vp.appendChild(im); } else vp.textContent = x[0] === 'logo' ? 'Logo' : 'Portada';
@@ -483,9 +483,9 @@
   }
 
   function pintarAviso() {
-    var m = { gratis: 'Plan Gratis: estilo base. Puedes cambiar el nombre y la frase de tu tienda. Las plantillas, colores y decoración empiezan en el plan Emprendedor.',
-      emprendedor: 'Plan Emprendedor: 10 plantillas, 8 colores de marca y 3 decoraciones. Para 50 plantillas, la paleta amplia con dorado y plateado, tu logo y tu portada, pasa al plan Profesional.',
-      pro: 'Plan Profesional: 50 plantillas, combinaciones profesionales, paleta amplia (elegantes, matizados, brillantes y metálicos), logo, portada y todas las decoraciones.' };
+    var m = { gratis: 'Sin plan: tu tienda se ve con el estilo base y puedes cambiar el nombre y la frase. Las plantillas, colores y decoración son de Ventas Link.',
+      emprendedor: 'Ventas Link: 50 plantillas, paleta amplia con dorado y plateado, tu logo, tu portada y todas las decoraciones.',
+      pro: 'Ventas Link: 50 plantillas, combinaciones profesionales, paleta amplia (elegantes, matizados, brillantes y metálicos), logo, portada y todas las decoraciones.' };
     $('aviso').textContent = m[estado.plan] + ' Los botones, el carrito y el pedido por WhatsApp no cambian: ya vienen listos.';
   }
   function pintarTodo() { pintarPais(); pintarPlanes(); pintarImagenes(); pintarGaleria(); pintarCombos(); pintarColores(); pintarDecos(); pintarAviso(); pintarVista(); }
@@ -500,7 +500,7 @@
     var m = (REAL && REAL.estilo && REAL.estilo.mensajes) || {}, pagado = estado.plan !== 'gratis';
     PARTES_MSJ.forEach(function (k) { $('m-' + k).value = (m[k] || []).join('\n'); $('m-' + k).disabled = !pagado; });
     $('msj-plan').hidden = pagado;
-    $('msj-plan').textContent = 'Editar los mensajes de tu tienda es del plan Emprendedor. Con el plan Gratis tus clientes ven los mensajes de Ventas Link.';
+    $('msj-plan').textContent = 'Editar los mensajes de tu tienda es de Ventas Link. Sin plan, tus clientes ven los mensajes estándar.';
   }
   function leerMensajes() {
     var o = {};
@@ -548,7 +548,7 @@
   });
 
   /* Carga TU tienda y tu plan. Sin sesión (o sin conexión) se queda la vista de demostración. */
-  var PLAN_PAGINA = { gratis: 'gratis', emprendedor: 'emprendedor', profesional: 'pro' };
+  var PLAN_PAGINA = { gratis: 'gratis', sin_plan: 'gratis', profesional: 'pro' };
   function cargarReal() {
     pintarTodo();
     var VL = window.VL; if (!VL || !VL.listo || !window.VLD) return;

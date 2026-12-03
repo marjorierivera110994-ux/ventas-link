@@ -146,7 +146,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var PLANES = { gratis: 'Gratis', emprendedor: 'Emprendedor', pro: 'Profesional' };
+  var PLANES = { gratis: 'Sin plan', pro: 'Ventas Link' };
   var estado = { plan: 'pro', src: null, ver: 'despues', fondo: 'blanco', formato: '1:1', plantilla: 'limpio', cacheMask: null };
   /* Fondos de estudio: se dibujan en el celular, detrás del producto ya recortado. Todos son claros para que el nombre y el precio se lean. */
   function fEstudio(c1, c2, piso) { return function (x, W, H) { var g = x.createRadialGradient(W / 2, H * .34, W * .05, W / 2, H * .4, Math.max(W, H) * .78); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, W, H); var y = Math.round(H * .66), s = x.createLinearGradient(0, y, 0, H); s.addColorStop(0, piso); s.addColorStop(1, c1); x.fillStyle = s; x.fillRect(0, y, W, H - y); var l = x.createLinearGradient(0, y - 26, 0, y + 26); l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(.5, 'rgba(0,0,0,.07)'); l.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = l; x.fillRect(0, y - 26, W, 52); }; }
@@ -189,7 +189,7 @@
     var f = e.target.files[0]; e.target.value = ''; error(''); if (!f) return;
     if (['image/jpeg', 'image/png', 'image/webp'].indexOf(f.type) < 0) { error('Ese archivo no sirve. Usa una foto JPG, PNG o WebP.'); return; }
     if (f.size > 12 * 1048576) { error('La foto pesa ' + Math.round(f.size / 1048576) + ' MB y el máximo es 12 MB.'); return; }
-    if (estado.plan !== 'pro') { error('Mejorar fotos es del plan Profesional.'); return; }
+    if (estado.plan !== 'pro') { error('Mejorar fotos es de Ventas Link.'); return; }
     var url = URL.createObjectURL(f), im = new Image();
     im.onload = function () { URL.revokeObjectURL(url); if (im.naturalWidth < 300 || im.naturalHeight < 300) { error('La foto es muy pequeña (mínimo 300 píxeles de lado).'); return; } usarImagen(im, im.naturalWidth, im.naturalHeight); };
     im.onerror = function () { URL.revokeObjectURL(url); error('No pudimos abrir esa foto. Prueba con otra.'); }; im.src = url;
@@ -222,7 +222,7 @@
     pintar(); var r = $('resumen'); r.textContent = notas.join(' '); r.hidden = false; toast('Edición inteligente lista');
   }
   $('inteligente').addEventListener('click', inteligente);
-  $('ejemplo').addEventListener('click', function () { if (estado.plan !== 'pro') { error('Mejorar fotos es del plan Profesional.'); return; } var c = fotoEjemplo(); usarImagen(c, c.width, c.height); });
+  $('ejemplo').addEventListener('click', function () { if (estado.plan !== 'pro') { error('Mejorar fotos es de Ventas Link.'); return; } var c = fotoEjemplo(); usarImagen(c, c.width, c.height); });
 
   /* ---------- Luz y color ---------- */
   function mejorar(src, o) {
@@ -337,7 +337,7 @@
   }
   function pintarPlanes() {
     var c = $('planes'); c.textContent = ''; Object.keys(PLANES).forEach(function (k) { c.appendChild(btn(PLANES[k], '', estado.plan === k, function () { estado.plan = k; pintarPlanes(); })); });
-    var pro = estado.plan === 'pro'; var a = $('aviso-plan'); a.hidden = pro; a.textContent = 'Mejorar fotos y las plantillas son del plan Profesional. Con tu plan puedes subir fotos normales y ver tu catálogo.';
+    var pro = estado.plan === 'pro'; var a = $('aviso-plan'); a.hidden = pro; a.textContent = 'Mejorar fotos y las plantillas son de Ventas Link. Sin plan puedes subir fotos normales y ver tu catálogo.';
     $('zona').classList.toggle('bloq', !pro); $('l-foto').setAttribute('aria-disabled', String(!pro)); $('l-camara').setAttribute('aria-disabled', String(!pro)); $('in-foto').disabled = !pro; $('in-camara').disabled = !pro; $('ejemplo').disabled = !pro;
   }
 
