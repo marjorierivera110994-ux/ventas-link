@@ -1,4 +1,4 @@
-/* Ventas Link — Editor de fotos del producto (plan Profesional). Todo se hace EN EL CELULAR: la foto no viaja a ningún servicio.
+/* Ventas Link — Editor de fotos del producto (Ventas Link). Todo se hace EN EL CELULAR: la foto no viaja a ningún servicio.
    VLEditor.abrir(fuente) → Promise<{ blob, ext, tipo, url } | null>   fuente: Blob/File o URL de una foto ya guardada.
    Herramientas: mejora inteligente (1 toque), luz y color, fondo blanco u otro fondo (recorta el producto), recorte y formato. */
 (function () {
@@ -26,10 +26,23 @@
     var txt = String(e.texto || '').replace(/\s+/g, ' ').trim().slice(0, 22) || t[2];
     var fs = Math.round(W * .058), alto = Math.round(fs * 1.9), pad = Math.round(fs * .9);
     x.save(); x.font = '800 ' + fs + 'px "Bricolage Grotesque", "Instrument Sans", Arial, sans-serif';
-    var ancho = Math.min(W * .9, x.measureText(txt).width + pad * 2), cx = W / 2, cy = H * .9, rx = cx - ancho / 2, ry = cy - alto / 2, r = alto / 2;
+    var ancho = Math.min(W * .9, x.measureText(txt).width + pad * 2), cx = W / 2, cy = e.posicion === 'arriba' ? H * .12 : e.posicion === 'centro' ? H * .5 : H * .88, rx = cx - ancho / 2, ry = cy - alto / 2, r = alto / 2;
     x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = fs * .4; x.shadowOffsetY = fs * .15;
     x.fillStyle = t[4]; x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + ancho, ry, rx + ancho, ry + alto, r); x.arcTo(rx + ancho, ry + alto, rx, ry + alto, r); x.arcTo(rx, ry + alto, rx, ry, r); x.arcTo(rx, ry, rx + ancho, ry, r); x.closePath(); x.fill();
     x.shadowColor = 'transparent'; x.fillStyle = t[3]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cx, cy + fs * .05);
+    x.restore();
+  }
+
+  /* ---------- Texto libre sobre la foto (con sombra para que se lea en cualquier fondo) ---------- */
+  function dibujarTextoLibre(x, W, H, e) {
+    var txt = String(e.libre || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!txt) return;
+    var fs = Math.round(W * .062), y = e.libreLugar === 'arriba' ? H * .16 : e.libreLugar === 'centro' ? H * .5 : H * .84;
+    x.save(); x.font = '800 ' + fs + 'px "Bricolage Grotesque", "Instrument Sans", Arial, sans-serif';
+    var max = W * .86; while (x.measureText(txt).width > max && fs > 14) { fs -= 2; x.font = '800 ' + fs + 'px "Bricolage Grotesque", "Instrument Sans", Arial, sans-serif'; }
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = fs * .35; x.shadowOffsetY = fs * .08;
+    x.fillStyle = e.libreColor === 'oscuro' ? '#0b2a40' : '#ffffff'; x.fillText(txt, W / 2, y);
     x.restore();
   }
 
@@ -117,6 +130,7 @@
       x.drawImage(s.canvas, (W - cw) / 2 + ox, (H - ch) / 2 + oy, cw, ch);
     }
     if (e.plantilla && e.plantilla !== 'ninguna') dibujarEtiqueta(x, W, H, e);
+    dibujarTextoLibre(x, W, H, e);
     return out;
   }
   function claveLuz(e) { return [e.auto, e.brillo, e.contraste, e.color].join('|'); }
@@ -182,7 +196,7 @@
   function abrir(fuente) {
     ponerCss();
     return cargarImagen(fuente).then(function (im) {
-      var srcPrev = datosDe(im, PREV), srcFull = null, cachePrev = {}, INICIAL = { auto: false, brillo: 0, contraste: 0, color: 100, fondo: 'original', tol: 45, sombra: true, formato: '1:1', zoom: 1, dx: 0, dy: 0, plantilla: 'ninguna', texto: '' };
+      var srcPrev = datosDe(im, PREV), srcFull = null, cachePrev = {}, INICIAL = { auto: false, brillo: 0, contraste: 0, color: 100, fondo: 'original', tol: 45, sombra: true, formato: '1:1', zoom: 1, dx: 0, dy: 0, plantilla: 'ninguna', texto: '', posicion: 'abajo', libre: '', libreColor: 'blanco', libreLugar: 'abajo' };
       var e = Object.assign({}, INICIAL), verAntes = false, tab = 'mejorar', foco = document.activeElement;
       var raiz = el('div', { class: 'vle', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vle-t' });
       var lienzo = el('div', { class: 'vle-lienzo' }), cv = document.createElement('canvas'); lienzo.appendChild(cv);
@@ -195,7 +209,7 @@
       var panel = el('div', { class: 'vle-panel' }), nota = el('p', { class: 'vle-nota', 'aria-live': 'polite' });
       var magia = el('button', { type: 'button', class: 'vle-magia', html: IC_MAGIA + 'Mejora inteligente (1 toque)' });
       var tabs = el('div', { class: 'vle-tabs', role: 'tablist' }), cont = el('div', { class: 'vle-sec' });
-      [['mejorar', 'Luz y color'], ['fondo', 'Fondo'], ['etiqueta', 'Etiqueta'], ['recortar', 'Recortar']].forEach(function (t) {
+      [['mejorar', 'Luz y color'], ['fondo', 'Fondo'], ['etiqueta', 'Texto'], ['recortar', 'Recortar']].forEach(function (t) {
         tabs.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': String(t[0] === tab), 'data-t': t[0], text: t[1], onclick: function () { tab = t[0]; pintarPanel(); } }));
       });
       var usar = el('button', { type: 'button', class: 'vle-usar', text: 'Usar esta foto' }), reset = el('button', { type: 'button', class: 'vle-reset', text: 'Deshacer todo' });
@@ -222,6 +236,11 @@
         var inp = el('input', { type: 'range', id: id, min: String(min), max: String(max), step: String(paso), value: String(e[clave]) }), out = el('output', { for: id, text: String(e[clave]) + (suf || '') });
         inp.addEventListener('input', function () { e[clave] = +inp.value; out.textContent = inp.value + (suf || ''); pintar(); });
         return el('label', { class: 'vle-rango', for: id }, [el('span', { text: txt }), inp, out]);
+      }
+      function chips(titulo, clave, opciones) {
+        var g = el('div', { class: 'vle-fmt', role: 'group', 'aria-label': titulo });
+        opciones.forEach(function (o) { g.appendChild(el('button', { type: 'button', 'aria-pressed': String(e[clave] === o[0]), text: o[1], onclick: function () { e[clave] = o[0]; pintarPanel(); pintar(); } })); });
+        return el('div', { class: 'vle-sec' }, [el('p', { class: 'vle-nota', text: titulo }), g]);
       }
       function pintarPanel() {
         [].slice.call(tabs.children).forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.t === tab)); });
@@ -254,6 +273,13 @@
           tx.addEventListener('input', function () { e.texto = tx.value; pintar(); });
           cont.appendChild(tx);
           cont.appendChild(el('p', { class: 'vle-nota', text: 'Ejemplo: escribe "$12" en Precio especial, o "-20%" en Oferta. Si lo dejas vacío, sale la palabra de la etiqueta.' }));
+          cont.appendChild(chips('Dónde va la etiqueta', 'posicion', [['arriba', 'Arriba'], ['centro', 'Centro'], ['abajo', 'Abajo']]));
+          var tl = el('input', { type: 'text', class: 'vle-txt', maxlength: '40', placeholder: 'Escribe tu mensaje (opcional)', 'aria-label': 'Texto libre sobre la foto', value: e.libre || '' });
+          tl.addEventListener('input', function () { e.libre = tl.value; pintar(); });
+          cont.appendChild(el('div', { class: 'vle-sec' }, [el('p', { class: 'vle-nota', text: 'Texto libre sobre la foto' }), tl]));
+          cont.appendChild(chips('Color del texto libre', 'libreColor', [['blanco', 'Blanco'], ['oscuro', 'Oscuro']]));
+          cont.appendChild(chips('Dónde va el texto libre', 'libreLugar', [['arriba', 'Arriba'], ['centro', 'Centro'], ['abajo', 'Abajo']]));
+          cont.appendChild(el('button', { type: 'button', class: 'vle-mini', text: 'Quitar texto libre', onclick: function () { e.libre = ''; pintarPanel(); pintar(); } }));
         } else {
           var fm = el('div', { class: 'vle-fmt', role: 'group', 'aria-label': 'Formato' });
           FORMATOS.forEach(function (f) { fm.appendChild(el('button', { type: 'button', 'aria-pressed': String(e.formato === f[0]), text: f[1], onclick: function () { e.formato = f[0]; e.dx = 0; e.dy = 0; pintarPanel(); pintar(); } })); });
