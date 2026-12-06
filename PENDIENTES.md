@@ -1,6 +1,6 @@
 # Ventas Link — pendientes para continuar
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-05
 
 ## Estado del código
 - Todo el código está guardado y subido a GitHub (último cambio: `c991bfa`).
@@ -21,9 +21,10 @@
 - Parte F: prueba de entrada con correo propio (revisar Spam).
 
 ## Dominio
-- Pendiente elegir y comprar un .com barato (Porkbun, OVHcloud o Namecheap).
+- COMPRADO: holaventaslink.com en Namecheap (primer año con código promocional; renovación de unos $12.08/año). Revisar fecha de renovación.
 - Descartado: .es (requisitos de España) y .click (mala fama en correos).
-- Cuando esté comprado: conectar el dominio a Netlify y actualizar la URL de Supabase (Autenticación → Configuración de URL).
+- Pendiente: conectar holaventaslink.com a Netlify (dominio personalizado) y actualizar la URL en Supabase (Autenticación → Configuración de URL).
+- Pendiente: en Brevo, agregar hola@holaventaslink.com como remitente y poner los registros SPF, DKIM y DMARC en Namecheap.
 
 ## Hotmart
 - Webhook pendiente de probar con una compra o un evento de prueba.
