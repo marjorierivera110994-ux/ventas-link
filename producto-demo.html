@@ -108,7 +108,7 @@
   <p class="sub">Agrega tu producto con foto, descripción y, si quieres, un videoclip corto.</p>
 
   
-  <div class="opciones" id="planes" role="group" aria-label="Plan" hidden></div>
+  <div class="opciones" id="planes" role="group" aria-label="Plan" style="display:none"></div>
 
   <div class="fila2">
     <div class="campo"><label for="i-nombre">Nombre</label><input type="text" id="i-nombre" maxlength="60" value="Blusa de seda"></div>
@@ -219,7 +219,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  function plan() { var b = [].slice.call(document.querySelectorAll('#planes .op')).filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0]; var t = b ? b.textContent.toLowerCase() : ''; return t.indexOf('ventas') === 0 ? 'pro' : 'gratis'; }
+  function plan() { return estado.plan === 'pro' ? 'pro' : 'gratis'; }
   $('ia-desc').addEventListener('click', function () {
     var btn = $('ia-desc'), nota = $('ia-nota'), nombre = $('i-nombre').value.trim();
     nota.className = 'ia-nota';
