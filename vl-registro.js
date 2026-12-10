@@ -16,7 +16,6 @@
   function capturarFuente() {
     try {
       var p = new URLSearchParams(location.search), s = p.get('src') || p.get('utm_source') || '';
-      if (!s && (p.get('ref') || /[#&]ref=/.test(location.hash))) s = 'invitacion';
       s = String(s).toLowerCase().replace(/[^a-z0-9_:.-]/g, '').slice(0, 40);
       if (s && !localStorage.getItem('vl-fuente')) localStorage.setItem('vl-fuente', s);
     } catch (e) { /* sin almacenamiento */ }

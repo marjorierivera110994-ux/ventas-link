@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventario — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  .app { max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .barra select { min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 15px; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  .item .n { font-weight: 700; overflow-wrap: anywhere; }
+  .item .s { font-size: 13px; color: var(--texto-2); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .tag.agotado { background: color-mix(in oklab, #ff7a1a 20%, white); color: var(--error); }
+  .tag.pocos { background: color-mix(in oklab, #ffc83d 30%, white); color: #7a4d00; }
+  .ajuste { display: flex; gap: 6px; align-items: center; }
+  .ajuste input { width: 84px; min-height: 44px; border-radius: 12px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 10px; font-size: 16px; text-align: center; }
+  .ajuste button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; font-weight: 800; }
+  .ajuste button[disabled] { opacity: .5; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+  h2 { font-family: var(--f-d); font-size: 18px; font-weight: 800; }
+  .campo { margin-top: 12px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .campo input, .campo select { width: 100%; min-height: 50px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 14px; font-size: 16px; }
+  .campo input:focus-visible, .campo select:focus-visible { border-color: var(--tinta); outline: none; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn { margin-top: 14px; width: 100%; min-height: 52px; border-radius: 999px; font-weight: 800; font-size: 16px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .ent { padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 14px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Inventario</h1>
+  <p class="nota">Aquí ves cuántas piezas tienes de cada producto. El stock baja solo cuando un pedido se marca como entregado. Los productos sin control de stock no aparecen en alertas.</p>
+
+  <section class="tarj" aria-labelledby="t-alertas">
+    <h2 id="t-alertas">Alertas</h2>
+    <div class="barra" style="margin-top:10px">
+      <label for="f-dias" class="nota" style="margin:0">Sin movimiento desde hace:</label>
+      <select id="f-dias"><option value="7">7 días</option><option value="15">15 días</option><option value="30" selected>30 días</option><option value="60">60 días</option></select>
+    </div>
+    <div id="lista-alertas" style="margin-top:8px"></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-dev">
+    <h2 id="t-dev">Registrar devolución</h2>
+    <form id="f-dev" novalidate>
+      <div class="campo"><label for="d-pedido">Pedido (opcional)</label><select id="d-pedido"><option value="">Sin pedido (devolución suelta)</option></select></div>
+      <div class="campo"><label for="d-prod">Producto</label><select id="d-prod"></select></div>
+      <div class="dos">
+        <div class="campo"><label for="d-cant">Cantidad</label><input type="number" id="d-cant" min="1" max="999999" step="1" inputmode="numeric"></div>
+        <div class="campo"><label for="d-estado">Estado del producto</label>
+          <select id="d-estado"><option value="bueno">Bueno (vuelve al stock)</option><option value="danado">Dañado (no suma)</option></select></div>
+      </div>
+      <div class="campo"><label for="d-motivo">Motivo (opcional)</label><input type="text" id="d-motivo" maxlength="300"></div>
+      <div class="dos" id="d-reemb-caja" style="display:none">
+        <div class="campo"><label for="d-reemb">Dinero devuelto a la clienta</label><input type="number" id="d-reemb" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+        <div class="campo"><label for="d-medio">Sale de</label>
+          <select id="d-medio"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select></div>
+      </div>
+      <p class="aviso" id="e-dev" role="alert" hidden><span></span></p>
+      <p class="aviso ok" id="o-dev" role="status" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-dev">Aceptar devolución</button>
+    </form>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-hist">
+    <h2 id="t-hist">Historial de existencias</h2>
+    <p class="nota">Entradas, salidas y cambios de stock, del más reciente al más antiguo.</p>
+    <div id="lista-hist" style="margin-top:8px"></div>
+  </section>
+
+  <section class="tarj">
+    <div class="barra">
+      <label for="f-filtro" class="nota" style="margin:0">Mostrar:</label>
+      <select id="f-filtro">
+        <option value="todos">Todos</option>
+        <option value="pocos">Pocas existencias (1 a 3)</option>
+        <option value="agotados">Agotados</option>
+        <option value="sincontrol">Sin control de stock</option>
+      </select>
+    </div>
+    <p class="aviso" id="e-gen" role="alert" hidden><span></span></p>
+    <div id="lista"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, productos = [];
+
+  function aviso(m) { var a = $('e-gen'); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function estado(p) {
+    if (p.stock === null || p.stock === undefined) return { k: 'sincontrol', t: '' };
+    if (p.stock === 0) return { k: 'agotados', t: '<span class="tag agotado">Agotado</span>' };
+    if (p.stock <= 3) return { k: 'pocos', t: '<span class="tag pocos">Pocas</span>' };
+    return { k: 'hay', t: '' };
+  }
+  function pintar() {
+    var f = $('f-filtro').value, ul = $('lista'); ul.textContent = '';
+    var lista = productos.filter(function (p) {
+      var e = estado(p).k;
+      if (f === 'todos') return true;
+      if (f === 'pocos') return e === 'pocas' || e === 'pocos';
+      if (f === 'agotados') return e === 'agotados';
+      if (f === 'sincontrol') return e === 'sincontrol';
+      return true;
+    });
+    if (!lista.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = productos.length ? 'Ningún producto en este filtro.' : 'Todavía no tienes productos. Agrega el primero en Mis productos.'; ul.appendChild(v); return; }
+    lista.forEach(function (p) {
+      var row = document.createElement('div'); row.className = 'item';
+      var info = document.createElement('div');
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = p.nombre;
+      var tag = estado(p).t; var t = document.createElement('span'); if (tag) t.innerHTML = tag; n.appendChild(t);
+      var s = document.createElement('div'); s.className = 's';
+      s.textContent = (p.stock === null || p.stock === undefined) ? 'Sin control de stock' : ('En stock: ' + p.stock) + (p.activo === false ? ' · oculto en tu tienda' : '');
+      info.appendChild(n); info.appendChild(s);
+      var aj = document.createElement('div'); aj.className = 'ajuste';
+      var inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.max = '999999'; inp.step = '1'; inp.inputMode = 'numeric'; inp.setAttribute('aria-label', 'Nuevo stock de ' + p.nombre);
+      inp.value = (p.stock === null || p.stock === undefined) ? '' : String(p.stock); inp.placeholder = 'Sin control';
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Guardar';
+      b.addEventListener('click', function () { guardar(p, inp, b); });
+      aj.appendChild(inp); aj.appendChild(b);
+      var bp = document.createElement('label'); bp.style.fontSize = '13px'; bp.style.display = 'flex'; bp.style.gap = '6px'; bp.style.alignItems = 'center'; bp.style.marginTop = '6px';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!p.bajo_pedido;
+      bp.appendChild(cb); bp.appendChild(document.createTextNode('Vender aunque no haya stock (bajo pedido)'));
+      cb.addEventListener('change', function () {
+        var nuevo = cb.checked;
+        cliente.from('productos').update({ bajo_pedido: nuevo }).eq('id', p.id).select('id').then(function (r) {
+          if (r.error) { cb.checked = !nuevo; aviso('No pudimos guardar esa opción. Intenta de nuevo.'); return; }
+          p.bajo_pedido = nuevo; aviso(nuevo ? p.nombre + ' se puede vender aunque no haya stock.' : p.nombre + ' vuelve a limitarse al stock.');
+        });
+      });
+      aj.appendChild(bp);
+      row.appendChild(info); row.appendChild(aj); ul.appendChild(row);
+    });
+  }
+  function guardar(p, inp, b) {
+    aviso('');
+    var raw = String(inp.value).trim(), nuevo = raw === '' ? null : Math.floor(Number(raw));
+    if (nuevo !== null && (!isFinite(nuevo) || nuevo < 0 || nuevo > 999999)) { aviso('El stock debe ser un número entre 0 y 999999. Si no quieres controlarlo, deja el campo vacío.'); return; }
+    b.disabled = true; b.textContent = '…';
+    cliente.from('productos').update({ stock: nuevo }).eq('id', p.id).select('id').then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar';
+      if (r.error) { aviso('No pudimos guardar el stock. Revisa tu internet e intenta de nuevo.'); return; }
+      p.stock = nuevo; pintar();
+    });
+  }
+  var movs = [], entradas7 = [];
+  function diasDe(iso) { return (Date.now() - new Date(iso).getTime()) / 86400000; }
+  function hace(dias) { return new Date(Date.now() - dias * 86400000).toISOString().slice(0, 10); }
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+
+  function pintarAlertas() {
+    var dias = Number($('f-dias').value) || 30, ul = $('lista-alertas'); ul.textContent = '';
+    var ultimo = {};
+    movs.forEach(function (m) { if (m.producto_id && (!ultimo[m.producto_id] || m.created_at > ultimo[m.producto_id])) ultimo[m.producto_id] = m.created_at; });
+    var grupos = [
+      { t: 'Agotados', f: function (p) { return p.stock === 0; } },
+      { t: 'Pocas existencias (1 a 3)', f: function (p) { return p.stock >= 1 && p.stock <= 3; } },
+      { t: 'Productos sin publicar', f: function (p) { return !p.activo; } },
+      { t: 'Sin movimiento hace ' + dias + ' días o más', f: function (p) { var u = ultimo[p.id] || p.created_at; return !!u && diasDe(u) >= dias; } }
+    ];
+    var hay = false;
+    function titulo(t, n) { var h = document.createElement('div'); h.className = 'nota'; h.style.fontWeight = '800'; h.style.marginTop = '10px'; h.textContent = t + ' (' + n + ')'; ul.appendChild(h); }
+    grupos.forEach(function (g) {
+      var lista = productos.filter(g.f);
+      if (!lista.length) return;
+      hay = true; titulo(g.t, lista.length);
+      lista.slice(0, 20).forEach(function (p) { var d = document.createElement('div'); d.className = 'ent'; d.textContent = p.nombre; ul.appendChild(d); });
+    });
+    var nuevos = {};
+    entradas7.forEach(function (e) { nuevos[e.producto_id] = (e.productos && e.productos.nombre) || 'Producto'; });
+    var nombresNuevos = Object.keys(nuevos);
+    if (nombresNuevos.length) {
+      hay = true; titulo('Mercadería nueva (últimos 7 días)', nombresNuevos.length);
+      nombresNuevos.forEach(function (k) { var d = document.createElement('div'); d.className = 'ent'; d.textContent = nuevos[k]; ul.appendChild(d); });
+    }
+    if (!hay) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todo en orden: no hay alertas.'; ul.appendChild(v); }
+  }
+  function pintarHistorial() {
+    var ul = $('lista-hist'); ul.textContent = '';
+    var nombres = {}; productos.forEach(function (p) { nombres[p.id] = p.nombre; });
+    if (!movs.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todavía no hay movimientos de existencias.'; ul.appendChild(v); return; }
+    movs.slice(0, 50).forEach(function (m) {
+      var d = document.createElement('div'); d.className = 'ent';
+      var fecha = new Date(m.created_at).toLocaleString('es-EC', { dateStyle: 'short', timeStyle: 'short' });
+      var antes = m.stock_antes === null ? 'sin control' : m.stock_antes;
+      d.textContent = fecha + ' · ' + (m.tipo === 'entrada' ? 'Entrada' : 'Salida') + ' de ' + m.cantidad + ' · ' + (nombres[m.producto_id] || 'Producto eliminado') + ' · stock ' + antes + ' → ' + m.stock_despues;
+      ul.appendChild(d);
+    });
+  }
+  function llenarDevolucion() {
+    var sel = $('d-prod'); sel.textContent = '';
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = productos.length ? 'Elige un producto' : 'Sin productos'; sel.appendChild(ph);
+    productos.forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.nombre; sel.appendChild(o); });
+  }
+  function cargar() {
+    return Promise.all([
+      cliente.from('productos').select('id, nombre, stock, activo, foto_path, created_at, bajo_pedido').order('nombre'),
+      cliente.from('inventario_movimientos').select('producto_id, tipo, cantidad, stock_antes, stock_despues, created_at').order('created_at', { ascending: false }).limit(500),
+      cliente.from('mercaderia_entradas').select('producto_id, fecha, productos(nombre)').gte('fecha', hace(7)).limit(200)
+    ]).then(function (rs) {
+      if (rs[0].error) { aviso('No pudimos cargar tus productos. Revisa tu internet e intenta de nuevo.'); $('lista').textContent = ''; return; }
+      productos = rs[0].data || [];
+      movs = (rs[1] && !rs[1].error && rs[1].data) || [];
+      entradas7 = (rs[2] && !rs[2].error && rs[2].data) || [];
+      pintar(); pintarAlertas(); pintarHistorial(); llenarDevolucion(); cargarPedidosDev();
+    });
+  }
+  $('f-filtro').addEventListener('change', pintar);
+  $('f-dias').addEventListener('change', pintarAlertas);
+
+  function llenarPedidosDev(lista) {
+    var sel = $('d-pedido'), actual = sel.value; sel.textContent = '';
+    var sin = document.createElement('option'); sin.value = ''; sin.textContent = 'Sin pedido (devolución suelta)'; sel.appendChild(sin);
+    lista.forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = 'Pedido #' + p.numero + ' · ' + (p.comprador_nombre || 'Cliente'); sel.appendChild(o); });
+    sel.value = actual && lista.some(function (p) { return p.id === actual; }) ? actual : '';
+  }
+  function cargarPedidosDev() {
+    return cliente.from('pedidos').select('id, numero, comprador_nombre').in('estado', ['pagado', 'entregado']).order('created_at', { ascending: false }).limit(100).then(function (r) {
+      if (!r.error) llenarPedidosDev(r.data || []);
+    });
+  }
+  function reembolsoVisible(si) { $('d-reemb-caja').style.display = si ? 'grid' : 'none'; }
+  $('d-pedido').addEventListener('change', function () {
+    var ped = $('d-pedido').value;
+    if (!ped) { reembolsoVisible(false); llenarDevolucion(); return; }
+    reembolsoVisible(true);
+    cliente.from('pedido_items').select('producto_id, nombre, cantidad').eq('pedido_id', ped).then(function (r) {
+      var sel = $('d-prod'); sel.textContent = '';
+      var ph = document.createElement('option'); ph.value = ''; ph.textContent = 'Elige un producto del pedido'; sel.appendChild(ph);
+      var suma = {}, nombres = {};
+      (r.data || []).forEach(function (i) { if (!i.producto_id) return; suma[i.producto_id] = (suma[i.producto_id] || 0) + i.cantidad; nombres[i.producto_id] = i.nombre; });
+      Object.keys(suma).forEach(function (id) { var o = document.createElement('option'); o.value = id; o.textContent = nombres[id] + ' (vendidas: ' + suma[id] + ')'; sel.appendChild(o); });
+    });
+  });
+
+  $('f-dev').addEventListener('submit', function (e) {
+    e.preventDefault(); msg('e-dev', ''); msg('o-dev', '');
+    var prod = $('d-prod').value, cant = Math.floor(Number($('d-cant').value)), est = $('d-estado').value, ped = $('d-pedido').value;
+    if (!prod) { msg('e-dev', 'Elige el producto.'); return; }
+    if (!(cant >= 1 && cant <= 999999)) { msg('e-dev', 'La cantidad debe ser un número entero mayor a 0.'); return; }
+    var reemb = Number($('d-reemb').value || 0);
+    if (ped && !(reemb >= 0 && reemb < 10000000)) { msg('e-dev', 'El dinero devuelto no puede ser negativo.'); return; }
+    var b = $('b-dev'); b.disabled = true; b.textContent = 'Guardando…';
+    var llamada = ped
+      ? cliente.rpc('registrar_devolucion_venta', { p_pedido: ped, p_producto: prod, p_cantidad: cant, p_estado: est, p_motivo: $('d-motivo').value.trim(), p_reembolso: Math.round(reemb * 100) / 100, p_medio: $('d-medio').value })
+      : cliente.rpc('registrar_devolucion', { p_producto: prod, p_cantidad: cant, p_estado: est, p_pedido: null, p_motivo: $('d-motivo').value.trim() });
+    llamada.then(function (r) {
+      b.disabled = false; b.textContent = 'Aceptar devolución';
+      if (r.error) {
+        var t = String(r.error.message || '');
+        msg('e-dev', /SIN_TIENDA/.test(t) ? 'Todavía no tienes una tienda creada.'
+          : /PRODUCTO_NO_ENCONTRADO/.test(t) ? 'Ese producto ya no existe. Elige otro.'
+          : /PRODUCTO_NO_EN_PEDIDO/.test(t) ? 'Ese producto no está en el pedido elegido.'
+          : /PEDIDO_NO_PAGADO/.test(t) ? 'Solo puedes devolver productos de pedidos pagados o entregados.'
+          : /CANTIDAD_MAYOR_A_VENDIDA/.test(t) ? 'Esa cantidad supera lo vendido en ese pedido (contando devoluciones anteriores).'
+          : /REEMBOLSO_INVALIDO/.test(t) ? 'El dinero devuelto no es válido.'
+          : /Failed to fetch|NetworkError/i.test(t) ? 'No hay conexión. Revisa tu internet e intenta de nuevo.'
+          : 'No pudimos guardar la devolución. Intenta de nuevo.');
+        return;
+      }
+      var d = r.data || {};
+      var extra = d.reembolso > 0 ? ' Se registró la salida de caja por ' + d.reembolso.toFixed(2) + '.' : '';
+      msg('o-dev', (d.reingresado ? 'Devolución guardada. El producto volvió al stock.' : 'Devolución guardada. No sumó al stock (producto dañado o sin control de stock).') + extra);
+      $('f-dev').reset(); reembolsoVisible(false); cargar();
+    });
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { aviso('No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) { if (!s) { location.replace('entrar.html'); return; } cargar(); });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

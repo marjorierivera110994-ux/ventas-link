@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Actividad — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .campo select { width: 100%; min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 16px; }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .fila { padding: 12px 0; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  .fila .t { font-weight: 700; font-size: 15px; }
+  .fila .s { font-size: 13px; color: var(--texto-2); margin-top: 2px; overflow-wrap: anywhere; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .vacio { padding: 12px 0; color: var(--texto-2); }
+  .mas { min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--beige); font-weight: 700; margin-top: 12px; width: 100%; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Actividad</h1>
+  <p class="nota">Quién hizo cada venta, compra, gasto, cambio o devolución, y cuándo. Solo tú la ves.</p>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <div class="campo"><label for="f-tabla">Ver</label>
+      <select id="f-tabla">
+        <option value="">Todo</option>
+        <option value="pedidos">Pedidos</option>
+        <option value="productos">Productos y stock</option>
+        <option value="caja_movimientos">Caja</option>
+        <option value="gastos">Gastos</option>
+        <option value="mercaderia_entradas">Mercadería y compras</option>
+        <option value="devoluciones">Devoluciones</option>
+        <option value="promociones">Promociones</option>
+        <option value="cuentas_por_cobrar">Cuentas por cobrar</option>
+        <option value="abonos_cuentas">Abonos</option>
+        <option value="entregas">Entregas</option>
+      </select></div>
+    <p class="aviso" id="e-act" role="alert" hidden><span></span></p>
+    <div id="lista" style="margin-top:8px"><p class="vacio">Cargando…</p></div>
+    <button type="button" class="mas" id="b-mas" hidden>Ver más</button>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, miId = null, limite = 50;
+  var TABLA = { pedidos: 'Pedido', productos: 'Producto', caja_movimientos: 'Caja', gastos: 'Gasto', mercaderia_entradas: 'Mercadería', devoluciones: 'Devolución', promociones: 'Promoción', cuentas_por_cobrar: 'Cuenta por cobrar', abonos_cuentas: 'Abono', entregas: 'Entrega' };
+  var OP = { insert: 'Registró', update: 'Cambió', delete: 'Borró' };
+  function msg(m) { var a = $('e-act'); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos cargar la actividad. Intenta de nuevo.';
+  }
+  function descripcion(f) {
+    var d = f.datos || {}; var fila = f.operacion === 'update' ? (d.despues || {}) : d;
+    var partes = [];
+    if (fila.estado) partes.push('estado: ' + fila.estado);
+    if (fila.estado_pago) partes.push('pago: ' + fila.estado_pago);
+    if (fila.estado_entrega) partes.push('entrega: ' + fila.estado_entrega);
+    if (fila.numero) partes.push('pedido #' + fila.numero);
+    if (fila.nombre) partes.push(fila.nombre);
+    if (fila.monto) partes.push('$' + Number(fila.monto).toFixed(2));
+    if (fila.stock !== undefined && fila.stock !== null) partes.push('stock ' + fila.stock);
+    if (f.operacion === 'update' && d.antes && d.despues && d.antes.stock !== d.despues.stock) partes.push('stock ' + d.antes.stock + ' → ' + d.despues.stock);
+    if (f.operacion === 'update' && d.antes && d.despues && d.antes.estado !== d.despues.estado && d.despues.estado) partes.push('estado ' + d.antes.estado + ' → ' + d.despues.estado);
+    return partes.join(' · ');
+  }
+  function pintar(filas, reemplazar) {
+    var ul = $('lista'); if (reemplazar) ul.textContent = '';
+    if (!filas.length && reemplazar) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todavía no hay actividad registrada.'; ul.appendChild(v); $('b-mas').hidden = true; return; }
+    filas.forEach(function (f) {
+      var d = document.createElement('div'); d.className = 'fila';
+      var t = document.createElement('div'); t.className = 't';
+      var quien = f.usuario && miId && f.usuario === miId ? 'Tú' : (f.usuario ? 'Otra cuenta' : 'Sistema (cliente)');
+      t.textContent = (OP[f.operacion] || f.operacion) + ' ' + (TABLA[f.tabla] || f.tabla).toLowerCase() + ' — ' + quien;
+      var s = document.createElement('div'); s.className = 's';
+      s.textContent = new Date(f.created_at).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' }) + (descripcion(f) ? ' · ' + descripcion(f) : '');
+      d.appendChild(t); d.appendChild(s); ul.appendChild(d);
+    });
+    $('b-mas').hidden = filas.length < limite;
+  }
+  function cargar(reemplazar) {
+    msg('');
+    var q = cliente.from('auditoria').select('id, usuario, tabla, operacion, datos, created_at').order('id', { ascending: false }).limit(limite);
+    var tabla = $('f-tabla').value; if (tabla) q = q.eq('tabla', tabla);
+    if (!reemplazar) q = q.lt('id', ultimoId);
+    return q.then(function (r) {
+      if (r.error) { msg(errMsg(r.error)); return; }
+      var filas = r.data || [];
+      if (filas.length) ultimoId = filas[filas.length - 1].id;
+      pintar(filas, reemplazar);
+    });
+  }
+  var ultimoId = null;
+
+  $('f-tabla').addEventListener('change', function () { ultimoId = null; $('lista').textContent = ''; cargar(true); });
+  $('b-mas').addEventListener('click', function () { cargar(false); });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      miId = s.user && s.user.id;
+      ultimoId = null; cargar(true);
+    }).catch(function () { msg('No pudimos cargar la actividad. Intenta de nuevo.'); });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Códigos de barras — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .campo { margin-top: 10px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .campo input, .campo select { width: 100%; min-height: 50px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 17px; }
+  .btn { min-height: 46px; padding: 0 18px; border-radius: 999px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; font-weight: 800; font-size: 15px; margin-top: 12px; width: 100%; }
+  .btn[disabled] { opacity: .5; }
+  .mini { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 6px; }
+  .res { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--beige); }
+  .res .n { font-weight: 800; font-size: 17px; overflow-wrap: anywhere; }
+  .res .s { font-size: 14px; color: var(--texto-2); margin-top: 2px; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 15px; }
+  .fila .cod { font-family: var(--f-d); font-weight: 700; overflow-wrap: anywhere; font-size: 14px; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .vacio { padding: 12px 0; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Códigos de barras</h1>
+  <p class="nota">Asigna un código a cada producto o a cada talla o color. Si tienes lector, escanea aquí: el producto aparece al instante. Sin lector, escribe el código y presiona Enter.</p>
+
+  <section class="tarj" aria-labelledby="t-buscar">
+    <h2 id="t-buscar">Buscar por código</h2>
+    <div class="campo"><label for="c-buscar">Código</label><input type="text" id="c-buscar" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div id="res-buscar"></div>
+    <p class="aviso" id="e-cod" role="alert" hidden><span></span></p>
+    <p class="aviso ok" id="o-cod" role="status" hidden><span></span></p>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-asignar">
+    <h2 id="t-asignar">Asignar código</h2>
+    <div class="campo"><label for="c-prod">Producto</label><select id="c-prod"></select></div>
+    <div class="campo" id="campo-var" hidden><label for="c-var">Talla o color (opcional)</label><select id="c-var"></select>
+      <p class="nota">Déjalo en "Todo el producto" para darle un código al producto completo.</p></div>
+    <div class="campo"><label for="c-nuevo">Código nuevo</label><input type="text" id="c-nuevo" maxlength="40" autocomplete="off" spellcheck="false"></div>
+    <button type="button" class="btn" id="b-asignar">Asignar código</button>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <h2 id="t-lista">Códigos asignados</h2>
+    <div id="lista" style="margin-top:6px"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, tiendaId = null, productos = [], variantes = [];
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function limpio(s) { return String(s || '').trim().toUpperCase(); }
+  function valido(c) { return /^[A-Z0-9\-]{3,40}$/.test(c); }
+  function errMsg(e) {
+    var t = String((e && (e.message || e.code)) || '');
+    if (/23505|duplicate key/i.test(t)) return 'Ese código ya está asignado a otro producto o variante.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos guardar el código. Intenta de nuevo.';
+  }
+  function codigoUsado(c, ignorar) {
+    var enProd = productos.some(function (p) { return p.codigo_barras === c && p.id !== ignorar; });
+    var enVar = variantes.some(function (v) { return v.codigo === c && v.id !== ignorar; });
+    return enProd || enVar;
+  }
+  function nombreProd(id) { var p = productos.filter(function (x) { return x.id === id; })[0]; return p ? p.nombre : 'Producto'; }
+
+  function buscar() {
+    msg('e-cod', ''); msg('o-cod', '');
+    var c = limpio($('c-buscar').value), res = $('res-buscar'); res.textContent = '';
+    if (!c) return;
+    var p = productos.filter(function (x) { return x.codigo_barras === c; })[0];
+    var v = variantes.filter(function (x) { return x.codigo === c; })[0];
+    if (!p && !v) { msg('e-cod', 'Ese código no está asignado a ningún producto. Asígnalo abajo.'); $('c-nuevo').value = c; return; }
+    var prod = p || productos.filter(function (x) { return x.id === v.producto_id; })[0];
+    if (!prod) { msg('e-cod', 'Ese producto ya no existe.'); return; }
+    var card = document.createElement('div'); card.className = 'res';
+    var n = document.createElement('div'); n.className = 'n'; n.textContent = prod.nombre + (v ? ' · ' + v.variante : '');
+    var s = document.createElement('div'); s.className = 's';
+    s.textContent = 'Código ' + c + ' · ' + (prod.stock === null ? 'sin control de stock' : 'stock del producto: ' + prod.stock);
+    card.appendChild(n); card.appendChild(s);
+    if (prod.stock !== null) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Sumar 1 al stock';
+      b.addEventListener('click', function () { sumar(prod, b); });
+      card.appendChild(b);
+    }
+    res.appendChild(card);
+    $('c-buscar').value = ''; $('c-buscar').focus();
+  }
+
+  function sumar(p, b) {
+    b.disabled = true;
+    cliente.from('productos').update({ stock: p.stock + 1 }).eq('id', p.id).eq('tienda_id', tiendaId).then(function (r) {
+      b.disabled = false;
+      if (r.error) { msg('e-cod', errMsg(r.error)); return; }
+      msg('o-cod', 'Listo: ' + p.nombre + ' ahora tiene ' + (p.stock + 1) + ' en stock.');
+      cargar();
+    });
+  }
+
+  function asignar() {
+    msg('e-cod', ''); msg('o-cod', '');
+    var id = $('c-prod').value, varSel = $('c-var').value, c = limpio($('c-nuevo').value);
+    if (!id) { msg('e-cod', 'Elige el producto.'); return; }
+    if (!valido(c)) { msg('e-cod', 'El código debe tener de 3 a 40 letras o números, sin espacios.'); return; }
+    if (codigoUsado(c, null)) { msg('e-cod', 'Ese código ya está asignado a otro producto o variante.'); return; }
+    var b = $('b-asignar'); b.disabled = true; b.textContent = 'Guardando…';
+    var op = varSel
+      ? cliente.from('codigos_variantes').insert({ tienda_id: tiendaId, producto_id: id, variante: varSel, codigo: c })
+      : cliente.from('productos').update({ codigo_barras: c }).eq('id', id).eq('tienda_id', tiendaId);
+    op.then(function (r) {
+      b.disabled = false; b.textContent = 'Asignar código';
+      if (r.error) { msg('e-cod', errMsg(r.error)); return; }
+      msg('o-cod', 'Código asignado.'); $('c-nuevo').value = '';
+      cargar();
+    });
+  }
+
+  function quitarProd(p) {
+    cliente.from('productos').update({ codigo_barras: null }).eq('id', p.id).eq('tienda_id', tiendaId).then(function (r) {
+      if (r.error) { msg('e-cod', errMsg(r.error)); return; }
+      msg('o-cod', 'Código quitado de ' + p.nombre + '.'); cargar();
+    });
+  }
+  function quitarVar(v) {
+    cliente.from('codigos_variantes').delete().eq('id', v.id).eq('tienda_id', tiendaId).then(function (r) {
+      if (r.error) { msg('e-cod', errMsg(r.error)); return; }
+      msg('o-cod', 'Código quitado de ' + nombreProd(v.producto_id) + ' · ' + v.variante + '.'); cargar();
+    });
+  }
+
+  function pintarSelectores() {
+    var sel = $('c-prod'), prev = sel.value; sel.textContent = '';
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = 'Elige un producto'; sel.appendChild(ph);
+    productos.forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.nombre; sel.appendChild(o); });
+    if (prev) sel.value = prev;
+    pintarVariantes();
+  }
+  function pintarVariantes() {
+    var id = $('c-prod').value, p = productos.filter(function (x) { return x.id === id; })[0];
+    var vs = (p && p.variantes) || [];
+    var campo = $('campo-var'), sel = $('c-var'); sel.textContent = '';
+    campo.hidden = !vs.length;
+    if (!vs.length) return;
+    var todo = document.createElement('option'); todo.value = ''; todo.textContent = 'Todo el producto'; sel.appendChild(todo);
+    vs.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o); });
+  }
+
+  function pintarLista() {
+    var ul = $('lista'); ul.textContent = '';
+    var filas = [];
+    productos.forEach(function (p) { if (p.codigo_barras) filas.push({ nombre: p.nombre, cod: p.codigo_barras, quitar: function () { quitarProd(p); } }); });
+    variantes.forEach(function (v) { filas.push({ nombre: nombreProd(v.producto_id) + ' · ' + v.variante, cod: v.codigo, quitar: function () { quitarVar(v); } }); });
+    if (!filas.length) { var vac = document.createElement('p'); vac.className = 'vacio'; vac.textContent = 'Todavía no hay códigos asignados.'; ul.appendChild(vac); return; }
+    filas.forEach(function (f) {
+      var row = document.createElement('div'); row.className = 'fila';
+      var txt = document.createElement('div'); var n = document.createElement('div'); n.textContent = f.nombre;
+      var cd = document.createElement('div'); cd.className = 'cod'; cd.textContent = f.cod;
+      txt.appendChild(n); txt.appendChild(cd);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Quitar';
+      b.addEventListener('click', f.quitar);
+      row.appendChild(txt); row.appendChild(b); ul.appendChild(row);
+    });
+  }
+
+  function cargar() {
+    return Promise.all([
+      cliente.from('productos').select('id, nombre, stock, codigo_barras, variantes').eq('tienda_id', tiendaId).order('nombre'),
+      cliente.from('codigos_variantes').select('id, producto_id, variante, codigo').eq('tienda_id', tiendaId)
+    ]).then(function (rs) {
+      if (rs[0].error || rs[1].error) { msg('e-cod', 'No pudimos cargar tus productos. Revisa tu internet e intenta de nuevo.'); return; }
+      productos = rs[0].data || []; variantes = rs[1].data || [];
+      pintarSelectores(); pintarLista();
+    });
+  }
+
+  $('c-buscar').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); buscar(); } });
+  $('c-prod').addEventListener('change', pintarVariantes);
+  $('b-asignar').addEventListener('click', asignar);
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('e-cod', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      return VL.miTienda().then(function (t) {
+        if (!t.ok || !t.tienda) { msg('e-cod', 'Todavía no tienes una tienda creada.'); return; }
+        tiendaId = t.tienda.id;
+        return cargar().then(function () { $('c-buscar').focus(); });
+      });
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

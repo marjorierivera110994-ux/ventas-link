@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercadería — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; font-weight: 800; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .campo { margin-top: 12px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .campo input, .campo select, .campo textarea { width: 100%; min-height: 50px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 14px; font-size: 16px; }
+  .campo textarea { min-height: 70px; padding: 10px 14px; }
+  .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { border-color: var(--tinta); outline: none; }
+  .check { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-weight: 700; font-size: 15px; min-height: 44px; }
+  .check input { width: 22px; height: 22px; }
+  .total { margin-top: 12px; font-family: var(--f-d); font-size: 20px; font-weight: 800; }
+  .btn { margin-top: 14px; width: 100%; min-height: 52px; border-radius: 999px; font-weight: 800; font-size: 16px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .item { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  .item img { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; background: var(--beige); }
+  .item .ph { width: 56px; height: 56px; border-radius: 12px; background: color-mix(in oklab, var(--beige) 70%, white); display: grid; place-items: center; font-size: 11px; color: var(--texto-2); text-align: center; }
+  .item .n { font-weight: 700; overflow-wrap: anywhere; }
+  .item .s { font-size: 13px; color: var(--texto-2); }
+  .chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 3px 8px; border-radius: 999px; margin-top: 4px; }
+  .chip.publicado { background: color-mix(in oklab, #22c55e 18%, white); color: var(--ok); }
+  .chip.pendiente { background: color-mix(in oklab, #ffc83d 30%, white); color: #7a4d00; }
+  .chip.sinfoto { background: color-mix(in oklab, #c4b5fd 30%, white); color: #4c1d95; }
+  .chip.agotado { background: color-mix(in oklab, #ff7a1a 20%, white); color: var(--error); }
+  .mini { min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--blanco); border: 2px solid rgb(34 16 79 / .12); font-weight: 700; font-size: 13px; }
+  .mini[disabled] { opacity: .5; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+  .ent { padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 14px; }
+  .ent b { font-weight: 700; }
+  .ent .s { color: var(--texto-2); font-size: 13px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Mercadería</h1>
+  <p class="nota">Registra lo que llega al negocio. Al guardar, las existencias del producto suben solas. Para cambiar fotos o precios, usa <a href="productos.html">Mis productos</a>.</p>
+
+  <section class="tarj" aria-labelledby="t-subir">
+    <h2 id="t-subir">Subir mercadería</h2>
+    <form id="f-subir" novalidate>
+      <div class="campo"><label for="in-prod">Producto</label><select id="in-prod"><option value="">Cargando productos…</option></select></div>
+      <div class="dos">
+        <div class="campo"><label for="in-cant">Cantidad</label><input type="number" id="in-cant" min="1" max="999999" step="1" inputmode="numeric"></div>
+        <div class="campo"><label for="in-costo">Costo unitario ($)</label><input type="number" id="in-costo" min="0" step="0.01" inputmode="decimal"></div>
+      </div>
+      <p class="total" id="r-total" aria-live="polite">Costo total: $0.00</p>
+      <div class="campo"><label for="in-detalle">Modelo, serie o características (opcional)</label><textarea id="in-detalle" maxlength="300" placeholder="Ej. Modelo X200, serie 4433, talla M, color azul"></textarea></div>
+      <div class="campo"><label for="in-proveedor">Proveedor (opcional)</label><input type="text" id="in-proveedor" maxlength="80" placeholder="Ej. Distribuidora Sol" list="lista-proveedores" autocomplete="off"><datalist id="lista-proveedores"></datalist><p class="nota" style="font-size:13px;color:var(--texto-2);margin-top:4px">Si ya tienes el proveedor en Proveedores, aparece al escribir.</p></div>
+      <label class="check" for="in-pagado"><input type="checkbox" id="in-pagado"> Ya la pagué (resta de la caja)</label>
+      <div class="dos" id="caja-medio" hidden>
+        <div class="campo"><label for="in-medio">Medio de pago</label>
+          <select id="in-medio"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select></div>
+      </div>
+      <p class="aviso" id="e-subir" role="alert" hidden><span></span></p>
+      <p class="aviso ok" id="o-subir" role="status" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-subir">Guardar entrada</button>
+    </form>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-estado">
+    <h2 id="t-estado">Estado de tus productos</h2>
+    <p class="nota">PUBLICADO = visible en tu catálogo. PENDIENTE = guardado, todavía no visible. SIN FOTO = le falta fotografía. AGOTADO = sin existencias.</p>
+    <p class="aviso" id="e-estado" role="alert" hidden><span></span></p>
+    <div id="lista-estado"><p class="vacio">Cargando…</p></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-hist">
+    <h2 id="t-hist">Entradas recientes</h2>
+    <div id="lista-entradas"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, productos = [];
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/CANTIDAD_INVALIDA/.test(t)) return 'La cantidad debe ser un número entero mayor a 0.';
+    if (/COSTO_INVALIDO/.test(t)) return 'Revisa el costo: no puede ser negativo.';
+    if (/PRODUCTO_NO_ENCONTRADO/.test(t)) return 'Ese producto ya no existe. Elige otro.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'Algo salió mal. Intenta de nuevo en un momento.';
+  }
+  function estadoDe(p) {
+    if (p.stock === 0) return { k: 'agotado', t: 'AGOTADO' };
+    if (!p.foto_path) return { k: 'sinfoto', t: 'SIN FOTO' };
+    if (p.activo) return { k: 'publicado', t: 'PUBLICADO' };
+    return { k: 'pendiente', t: 'PENDIENTE' };
+  }
+
+  function actualizarTotal() {
+    var c = Number($('in-cant').value), u = Number($('in-costo').value);
+    var t = (c > 0 && u >= 0) ? Math.round(c * u * 100) / 100 : 0;
+    $('r-total').textContent = 'Costo total: ' + dinero(t);
+  }
+  function cargarProductos() {
+    return cliente.from('productos').select('id, nombre, stock, activo, foto_path').order('nombre').then(function (r) {
+      if (r.error) { msg('e-estado', 'No pudimos cargar tus productos. Revisa tu internet e intenta de nuevo.'); return; }
+      productos = r.data || [];
+      var sel = $('in-prod'); sel.textContent = '';
+      var ph = document.createElement('option'); ph.value = ''; ph.textContent = productos.length ? 'Elige un producto' : 'Primero agrega un producto en Mis productos';
+      sel.appendChild(ph);
+      productos.forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.nombre; sel.appendChild(o); });
+      pintarEstado();
+    });
+  }
+  function pintarEstado() {
+    var ul = $('lista-estado'); ul.textContent = '';
+    if (!productos.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todavía no tienes productos.'; ul.appendChild(v); return; }
+    productos.forEach(function (p) {
+      var e = estadoDe(p);
+      var row = document.createElement('div'); row.className = 'item';
+      if (p.foto_path && VL.fotoUrl) { var img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.src = VL.fotoUrl(p.foto_path); row.appendChild(img); }
+      else { var ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = 'Sin foto'; row.appendChild(ph); }
+      var info = document.createElement('div');
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = p.nombre;
+      var s = document.createElement('div'); s.className = 's'; s.textContent = (p.stock === null || p.stock === undefined) ? 'Sin control de stock' : 'En stock: ' + p.stock;
+      var chip = document.createElement('span'); chip.className = 'chip ' + e.k; chip.textContent = e.t;
+      info.appendChild(n); info.appendChild(s); info.appendChild(chip);
+      var acc = document.createElement('div'); acc.style.display = 'grid'; acc.style.gap = '6px';
+      if (!p.activo && p.foto_path && p.stock !== 0) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Publicar';
+        b.addEventListener('click', function () { publicar(p, b); });
+        acc.appendChild(b);
+      }
+      row.appendChild(info); row.appendChild(acc); ul.appendChild(row);
+    });
+  }
+  function publicar(p, b) {
+    msg('e-estado', '');
+    b.disabled = true; b.textContent = '…';
+    cliente.from('productos').update({ activo: true }).eq('id', p.id).select('id').then(function (r) {
+      if (r.error) { b.disabled = false; b.textContent = 'Publicar'; msg('e-estado', 'No pudimos publicar el producto. Intenta de nuevo.'); return; }
+      p.activo = true; pintarEstado();
+    });
+  }
+
+  function cargarEntradas() {
+    return cliente.from('mercaderia_entradas').select('id, fecha, cantidad, costo_unitario, costo_total, detalle, proveedor, estado_pago, medio, productos(nombre)').order('created_at', { ascending: false }).limit(50).then(function (r) {
+      var ul = $('lista-entradas'); ul.textContent = '';
+      if (r.error) { var e0 = document.createElement('p'); e0.className = 'vacio'; e0.textContent = 'No pudimos cargar las entradas.'; ul.appendChild(e0); return; }
+      if (!r.data.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todavía no hay entradas de mercadería.'; ul.appendChild(v); return; }
+      r.data.forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'ent';
+        var a = document.createElement('div'); var b = document.createElement('b'); b.textContent = (x.productos && x.productos.nombre) || 'Producto eliminado';
+        a.appendChild(b); a.appendChild(document.createTextNode(' · ' + x.cantidad + ' u. · ' + dinero(x.costo_total)));
+        var s = document.createElement('div'); s.className = 's'; s.textContent = x.fecha + (x.proveedor ? ' · ' + x.proveedor : '') + (x.detalle ? ' · ' + x.detalle : '') + ' · ' + dinero(x.costo_unitario) + ' c/u';
+        d.appendChild(a); d.appendChild(s);
+        var pagada = x.estado_pago === 'pagado';
+        var est = document.createElement('div'); est.className = 's';
+        est.textContent = pagada ? 'Pagada' : (x.estado_pago === 'pendiente' ? 'Pendiente de pago' : 'Pago sin registrar');
+        d.appendChild(est);
+        if (x.estado_pago === 'pendiente') {
+          var bp = document.createElement('button'); bp.type = 'button'; bp.className = 'mini'; bp.style.marginTop = '6px'; bp.textContent = 'Marcar pagada';
+          bp.addEventListener('click', function () {
+            bp.disabled = true; bp.textContent = '…';
+            cliente.rpc('pagar_compra', { p_entrada: x.id, p_medio: x.medio || 'efectivo' }).then(function (r) {
+              if (r.error) { bp.disabled = false; bp.textContent = 'Marcar pagada'; msg('e-subir', 'No pudimos marcarla como pagada. Intenta de nuevo.'); return; }
+              cargarEntradas();
+            });
+          });
+          d.appendChild(bp);
+        }
+        ul.appendChild(d);
+      });
+    });
+  }
+
+  $('in-cant').addEventListener('input', actualizarTotal);
+  $('in-costo').addEventListener('input', actualizarTotal);
+  $('in-pagado').addEventListener('change', function () { $('caja-medio').hidden = !this.checked; });
+
+  $('f-subir').addEventListener('submit', function (e) {
+    e.preventDefault(); msg('e-subir', ''); msg('o-subir', '');
+    var prod = $('in-prod').value, cant = Math.floor(Number($('in-cant').value)), costo = Number($('in-costo').value);
+    if (!prod) { msg('e-subir', 'Elige el producto.'); return; }
+    if (!(cant >= 1 && cant <= 999999)) { msg('e-subir', 'La cantidad debe ser un número entero mayor a 0.'); return; }
+    if (!(costo >= 0 && costo < 10000000)) { msg('e-subir', 'Revisa el costo unitario.'); return; }
+    var pagado = $('in-pagado').checked, b = $('b-subir');
+    b.disabled = true; b.textContent = 'Guardando…';
+    cliente.rpc('registrar_compra', { p_producto: prod, p_cantidad: cant, p_costo_unitario: Math.round(costo * 100) / 100, p_proveedor: $('in-proveedor').value.trim(), p_pagada: pagado, p_medio: $('in-medio').value, p_detalle: $('in-detalle').value.trim() }).then(function (r) {
+      if (r.error) throw r.error;
+      return { total: r.data.costo_total, caja: pagado };
+    }).then(function (res) {
+      b.disabled = false; b.textContent = 'Guardar entrada';
+      msg('o-subir', 'Entrada guardada: ' + dinero(res.total) + (res.caja ? ' (restada de la caja del día).' : '.'));
+      $('f-subir').reset(); $('caja-medio').hidden = true; actualizarTotal();
+      cargarProductos(); cargarEntradas();
+    }).catch(function (err) {
+      b.disabled = false; b.textContent = 'Guardar entrada';
+      msg('e-subir', errMsg(err));
+    });
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('e-estado', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      cargarProductos(); cargarEntradas(); cargarProveedores();
+    });
+  }
+  function cargarProveedores() {
+    cliente.from('proveedores').select('nombre').order('nombre').then(function (r) {
+      if (r.error || !r.data) return;
+      var dl = document.getElementById('lista-proveedores');
+      if (!dl) return;
+      dl.textContent = '';
+      r.data.forEach(function (x) { var o = document.createElement('option'); o.value = x.nombre; dl.appendChild(o); });
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

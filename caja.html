@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caja diaria — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --verde: #6a1fd0; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1, h2 { font-family: var(--f-d); letter-spacing: -.02em; }
+  .app { max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  h1 { font-size: 28px; margin-top: 16px; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 20px 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .tarj h2 { font-size: 18px; font-weight: 800; }
+  .fila { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 16px; }
+  .fila b { font-weight: 700; } .fila.total { border-bottom: 0; font-size: 20px; font-family: var(--f-d); font-weight: 800; padding-top: 14px; }
+  .fila.total.neg b { color: var(--error); }
+  .campo { margin-top: 12px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .campo input, .campo select, .campo textarea { width: 100%; min-height: 50px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 14px; font-size: 16px; }
+  .campo textarea { min-height: 80px; padding: 10px 14px; }
+  .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { border-color: var(--tinta); outline: none; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn { margin-top: 14px; width: 100%; min-height: 52px; border-radius: 999px; font-weight: 800; font-size: 16px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; }
+  .btn.claro { background: var(--blanco); color: var(--tinta); border: 2px solid rgb(34 16 79 / .12); }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .lista { list-style: none; margin-top: 8px; }
+  .lista li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 15px; }
+  @media print { .tope, .no-imprimir { display: none !important; } body { background: #fff; } .tarj { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope">
+    <a href="app-vendedor.html">← Mi tienda</a>
+    <button type="button" class="no-imprimir" id="b-imprimir" style="min-height:44px;padding:0 14px;border-radius:999px;background:#fff;font-weight:700;font-size:14px">Imprimir</button>
+  </header>
+
+  <h1>Caja diaria</h1>
+  <p class="nota">Solo cuentan como dinero recibido las ventas ya <b>pagadas</b>. Las pendientes o a crédito no suman.</p>
+
+  <p class="aviso" id="e-general" role="alert" hidden><span></span></p>
+
+  <section class="tarj" aria-labelledby="t-cuadro">
+    <div class="dos">
+      <div class="campo"><label for="in-fecha">Fecha</label><input type="date" id="in-fecha"></div>
+      <div class="campo"><label for="in-capital">Capital inicial ($)</label><input type="number" id="in-capital" min="0" step="0.01" inputmode="decimal" value="0"></div>
+    </div>
+    <h2 id="t-cuadro" style="margin-top:16px">Resumen del día</h2>
+    <div id="cuadro">
+      <div class="fila"><span>Capital inicial</span><b id="r-capital">$0.00</b></div>
+      <div class="fila"><span>Ventas cobradas</span><b id="r-ventas">$0.00</b></div>
+      <div class="fila"><span>· En efectivo</span><b id="r-ef">$0.00</b></div>
+      <div class="fila"><span>· Por transferencia</span><b id="r-tr">$0.00</b></div>
+      <div class="fila"><span>· Con tarjeta</span><b id="r-tj">$0.00</b></div>
+      <div class="fila"><span>· Otro medio</span><b id="r-ot">$0.00</b></div>
+      <div class="fila"><span>Otros ingresos</span><b id="r-oi">$0.00</b></div>
+      <div class="fila"><span>Ajustes autorizados (+)</span><b id="r-as">$0.00</b></div>
+      <div class="fila"><span>Compras pagadas</span><b id="r-compras">$0.00</b></div>
+      <div class="fila"><span>Gastos pagados</span><b id="r-gastos">$0.00</b></div>
+      <div class="fila"><span>Otros egresos</span><b id="r-oe">$0.00</b></div>
+      <div class="fila"><span>Ajustes autorizados (−)</span><b id="r-ar">$0.00</b></div>
+      <div class="fila total" id="fila-saldo"><span>Saldo final</span><b id="r-saldo">$0.00</b></div>
+    </div>
+    <div class="campo"><label for="in-obs">Observaciones (opcional)</label><textarea id="in-obs" maxlength="500" placeholder="Ej. Faltó un billete de $5 en el conteo"></textarea></div>
+    <button type="button" class="btn" id="b-guardar">Guardar cierre de este día</button>
+    <button type="button" class="btn claro no-imprimir" id="b-csv-dia">Descargar Excel</button>
+    <p class="nota">Al guardar, el cierre queda fijo. Si algo está mal después, se registra un movimiento de ajuste; no se edita el cierre.</p>
+    <p class="aviso ok" id="e-ok" role="status" hidden><span></span></p>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-mov">
+    <h2 id="t-mov">Registrar un movimiento</h2>
+    <form id="f-mov" novalidate>
+      <div class="dos">
+        <div class="campo"><label for="in-cat">Tipo</label>
+          <select id="in-cat">
+            <option value="compra">Compra pagada</option>
+            <option value="gasto">Gasto pagado</option>
+            <option value="otro_ingreso">Otro ingreso</option>
+            <option value="otro_egreso">Otro egreso</option>
+            <option value="capital">Capital (dinero que pones)</option>
+          </select></div>
+        <div class="campo"><label for="in-medio">Medio</label>
+          <select id="in-medio">
+            <option value="efectivo">Efectivo</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="tarjeta">Tarjeta</option>
+            <option value="otro">Otro</option>
+          </select></div>
+      </div>
+      <div class="dos">
+        <div class="campo"><label for="in-monto">Monto ($)</label><input type="number" id="in-monto" min="0.01" step="0.01" inputmode="decimal"></div>
+        <div class="campo"><label for="in-fecha-mov">Fecha</label><input type="date" id="in-fecha-mov"></div>
+      </div>
+      <div class="campo"><label for="in-concepto">Detalle</label><input type="text" id="in-concepto" maxlength="120" placeholder="Ej. Compra de empaques"></div>
+      <p class="aviso" id="e-mov" role="alert" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-mov">Guardar movimiento</button>
+    </form>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-aj">
+    <h2 id="t-aj">Ajuste autorizado</h2>
+    <p class="nota">Para corregir la caja con autorización. Cada ajuste queda guardado y no se puede borrar ni cambiar.</p>
+    <form id="f-aj" novalidate>
+      <div class="dos">
+        <div class="campo"><label for="in-aj-tipo">Tipo</label>
+          <select id="in-aj-tipo">
+            <option value="suma">Suma dinero (+)</option>
+            <option value="resta">Resta dinero (−)</option>
+          </select></div>
+        <div class="campo"><label for="in-aj-monto">Monto ($)</label><input type="number" id="in-aj-monto" min="0.01" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="campo"><label for="in-aj-motivo">Motivo</label><input type="text" id="in-aj-motivo" maxlength="200" placeholder="Ej. Faltó un billete de $5 en el conteo"></div>
+      <div class="campo"><label for="in-aj-auth">Autorizado por</label><input type="text" id="in-aj-auth" maxlength="80" placeholder="Nombre de quien autoriza"></div>
+      <p class="aviso" id="e-aj" role="alert" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-aj">Guardar ajuste</button>
+    </form>
+    <h3 style="margin-top:16px;font-size:15px">Ajustes de este día</h3>
+    <ul class="lista" id="lista-aj"><li><span>Cargando…</span></li></ul>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-hist">
+    <h2 id="t-hist">Cierres anteriores</h2>
+    <ul class="lista" id="lista-cierres"><li><span>Cargando…</span></li></ul>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+
+  function hoy() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function aviso(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/CIERRE_EXISTE/.test(t)) return 'Ya guardaste el cierre de ese día.';
+    if (/row-level security|violates/i.test(t)) return 'No tienes permiso para esa acción.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'Algo salió mal. Intenta de nuevo en un momento.';
+  }
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+
+  var cliente = null, ultimoCuadro = null, ultimosAjustes = [];
+  function csvTexto(filas) { return filas.map(function (f) { return f.map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n'); }
+  function n2(x) { return (Number(x) || 0).toFixed(2); }
+  function pintarCuadro(c) {
+    $('r-capital').textContent = dinero(c.capital_inicial);
+    $('r-ventas').textContent = dinero(c.ventas_cobradas);
+    $('r-oi').textContent = dinero(c.otros_ingresos);
+    $('r-compras').textContent = dinero(c.compras_pagadas);
+    $('r-gastos').textContent = dinero(c.gastos_pagados);
+    $('r-oe').textContent = dinero(c.otros_egresos);
+    var m = c.ventas_por_medio || {};
+    $('r-ef').textContent = dinero(m.efectivo);
+    $('r-tr').textContent = dinero(m.transferencia);
+    $('r-tj').textContent = dinero(m.tarjeta);
+    $('r-ot').textContent = dinero(m.otro);
+    $('r-as').textContent = dinero(c.ajustes_suma);
+    $('r-ar').textContent = dinero(c.ajustes_resta);
+    $('r-saldo').textContent = dinero(c.saldo_final);
+    $('fila-saldo').classList.toggle('neg', Number(c.saldo_final) < 0);
+  }
+  function capitalNum() { var v = Number($('in-capital').value); return isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : 0; }
+
+  function cargarDia() {
+    aviso('e-general', '');
+    return cliente.rpc('calcular_caja', { p_fecha: $('in-fecha').value, p_capital: capitalNum() }).then(function (r) {
+      if (r.error) throw r.error;
+      ultimoCuadro = r.data;
+      pintarCuadro(r.data);
+    }).catch(function (e) { aviso('e-general', errMsg(e)); });
+  }
+  function cargarAjustes() {
+    var dia = $('in-fecha').value;
+    return cliente.from('caja_ajustes').select('fecha, tipo, monto, motivo, autorizado_por, created_at').eq('fecha', dia).order('created_at', { ascending: true }).then(function (r) {
+      var ul = $('lista-aj'); ul.textContent = '';
+      if (r.error) { var e0 = document.createElement('li'); e0.textContent = 'No pudimos cargar los ajustes.'; ul.appendChild(e0); return; }
+      ultimosAjustes = r.data;
+      if (!r.data.length) { var li = document.createElement('li'); li.textContent = 'No hay ajustes en este día.'; ul.appendChild(li); return; }
+      r.data.forEach(function (a) {
+        var li = document.createElement('li'), izq = document.createElement('span'), der = document.createElement('b');
+        var hora = new Date(a.created_at).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' });
+        izq.textContent = hora + ' · ' + a.motivo + ' · autoriza ' + a.autorizado_por;
+        der.textContent = (a.tipo === 'suma' ? '+ ' : '− ') + dinero(a.monto);
+        li.appendChild(izq); li.appendChild(der); ul.appendChild(li);
+      });
+    });
+  }
+  function cargarCierres() {
+    return cliente.from('caja_cierres').select('fecha, capital_inicial, ventas_cobradas, saldo_final, observaciones').order('fecha', { ascending: false }).limit(30).then(function (r) {
+      var ul = $('lista-cierres'); ul.textContent = '';
+      if (r.error) { var li0 = document.createElement('li'); li0.textContent = 'No pudimos cargar los cierres.'; ul.appendChild(li0); return; }
+      if (!r.data.length) { var li = document.createElement('li'); li.textContent = 'Todavía no hay cierres guardados.'; ul.appendChild(li); return; }
+      r.data.forEach(function (c) {
+        var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b');
+        a.textContent = c.fecha + ' · ventas ' + dinero(c.ventas_cobradas);
+        b.textContent = 'Saldo ' + dinero(c.saldo_final);
+        li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+      });
+    });
+  }
+
+  $('in-fecha').value = hoy(); $('in-fecha-mov').value = hoy();
+  $('in-fecha').addEventListener('change', function () { $('in-fecha-mov').value = this.value; cargarDia(); cargarAjustes(); });
+  $('in-capital').addEventListener('change', cargarDia);
+
+  $('f-mov').addEventListener('submit', function (e) {
+    e.preventDefault(); aviso('e-mov', '');
+    var cat = $('in-cat').value, monto = Number($('in-monto').value), fecha = $('in-fecha-mov').value;
+    if (!(monto > 0) || monto >= 10000000) { aviso('e-mov', 'Escribe un monto mayor a 0.'); return; }
+    var tipo = (cat === 'otro_ingreso' || cat === 'capital') ? 'ingreso' : 'egreso';
+    var b = $('b-mov'); b.disabled = true; b.textContent = 'Guardando…';
+    VL.miTienda().then(function (t) {
+      if (!t.ok || !t.tienda) throw new Error('SIN_TIENDA');
+      return cliente.from('caja_movimientos').insert({ tienda_id: t.tienda.id, fecha: fecha, tipo: tipo, categoria: cat, medio: $('in-medio').value, monto: Math.round(monto * 100) / 100, concepto: $('in-concepto').value.trim().slice(0, 120) });
+    }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar movimiento';
+      if (r.error) { aviso('e-mov', errMsg(r.error)); return; }
+      $('f-mov').reset(); $('in-fecha-mov').value = $('in-fecha').value; cargarDia();
+    }).catch(function (e) {
+      b.disabled = false; b.textContent = 'Guardar movimiento'; aviso('e-mov', errMsg(e));
+    });
+  });
+
+  $('f-aj').addEventListener('submit', function (e) {
+    e.preventDefault(); aviso('e-aj', '');
+    var monto = Number($('in-aj-monto').value), motivo = $('in-aj-motivo').value.trim(), auth = $('in-aj-auth').value.trim();
+    if (!(monto > 0) || monto >= 10000000) { aviso('e-aj', 'Escribe un monto mayor a 0.'); return; }
+    if (motivo.length < 3) { aviso('e-aj', 'Escribe el motivo del ajuste (mínimo 3 letras).'); return; }
+    if (auth.length < 2) { aviso('e-aj', 'Escribe el nombre de quien autoriza el ajuste.'); return; }
+    var b = $('b-aj'); b.disabled = true; b.textContent = 'Guardando…';
+    VL.miTienda().then(function (t) {
+      if (!t.ok || !t.tienda) throw new Error('SIN_TIENDA');
+      return cliente.from('caja_ajustes').insert({ tienda_id: t.tienda.id, fecha: $('in-fecha').value, tipo: $('in-aj-tipo').value, monto: Math.round(monto * 100) / 100, motivo: motivo.slice(0, 200), autorizado_por: auth.slice(0, 80) });
+    }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar ajuste';
+      if (r.error) { aviso('e-aj', errMsg(r.error)); return; }
+      $('f-aj').reset(); cargarDia(); cargarAjustes();
+    }).catch(function (e) {
+      b.disabled = false; b.textContent = 'Guardar ajuste'; aviso('e-aj', errMsg(e));
+    });
+  });
+
+  $('b-guardar').addEventListener('click', function () {
+    aviso('e-general', ''); $('e-ok').hidden = true;
+    var b = this; b.disabled = true; b.textContent = 'Guardando…';
+    cliente.rpc('guardar_cierre_caja', { p_fecha: $('in-fecha').value, p_capital: capitalNum(), p_observaciones: $('in-obs').value.trim() }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar cierre de este día';
+      if (r.error) { aviso('e-general', errMsg(r.error)); return; }
+      $('e-ok').querySelector('span').textContent = 'Cierre guardado. Saldo final: ' + dinero(r.data.saldo_final) + '.';
+      $('e-ok').hidden = false; cargarCierres();
+    });
+  });
+
+  $('b-imprimir').addEventListener('click', function () { window.print(); });
+  $('b-csv-dia').addEventListener('click', function () {
+    if (!ultimoCuadro) { aviso('e-general', 'Primero espera a que cargue el cierre del día.'); return; }
+    var c = ultimoCuadro, m = c.ventas_por_medio || {};
+    var filas = [
+      ['CIERRE DE CAJA DIARIA'], ['Fecha', c.fecha], [''],
+      ['Concepto', 'Monto'],
+      ['Capital inicial', n2(c.capital_inicial)], ['Ventas cobradas', n2(c.ventas_cobradas)],
+      ['  En efectivo', n2(m.efectivo)], ['  Por transferencia', n2(m.transferencia)], ['  Con tarjeta', n2(m.tarjeta)], ['  Otro medio', n2(m.otro)],
+      ['Otros ingresos', n2(c.otros_ingresos)], ['Ajustes autorizados (+)', n2(c.ajustes_suma)],
+      ['Compras pagadas', n2(c.compras_pagadas)], ['Gastos pagados', n2(c.gastos_pagados)], ['Otros egresos', n2(c.otros_egresos)],
+      ['Ajustes autorizados (-)', n2(c.ajustes_resta)],
+      ['Saldo final', n2(c.saldo_final)], ['']
+    ];
+    if (ultimosAjustes.length) {
+      filas.push(['AJUSTES AUTORIZADOS'], ['Hora', 'Tipo', 'Monto', 'Motivo', 'Autorizado por']);
+      ultimosAjustes.forEach(function (a) {
+        var hora = new Date(a.created_at).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' });
+        filas.push([hora, a.tipo === 'suma' ? 'Suma' : 'Resta', n2(a.monto), a.motivo, a.autorizado_por]);
+      });
+    }
+    var blob = new Blob(['﻿' + csvTexto(filas)], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cierre-caja-' + c.fecha + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { aviso('e-general', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      cargarDia(); cargarAjustes(); cargarCierres();
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

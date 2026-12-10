@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gastos — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; font-weight: 800; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .campo { margin-top: 12px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .campo input, .campo select, .campo textarea { width: 100%; min-height: 50px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 14px; font-size: 16px; }
+  .campo textarea { min-height: 64px; padding: 10px 14px; }
+  .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { border-color: var(--tinta); outline: none; }
+  .check { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-weight: 700; font-size: 15px; min-height: 44px; }
+  .check input { width: 22px; height: 22px; }
+  .btn { margin-top: 14px; width: 100%; min-height: 52px; border-radius: 999px; font-weight: 800; font-size: 16px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .filtro { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .filtro button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; }
+  .filtro button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .ent { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid rgb(34 16 79 / .08); align-items: center; }
+  .ent .n { font-weight: 700; overflow-wrap: anywhere; }
+  .ent .s { font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+  .ent .v { font-weight: 800; text-align: right; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; margin-top: 4px; }
+  .chip.pagado { background: color-mix(in oklab, #22c55e 18%, white); color: var(--ok); }
+  .chip.pendiente { background: color-mix(in oklab, #ffc83d 30%, white); color: #7a4d00; }
+  .mini { min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--blanco); border: 2px solid rgb(34 16 79 / .12); font-weight: 700; font-size: 13px; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+  .total { margin-top: 12px; font-family: var(--f-d); font-size: 18px; font-weight: 800; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Gastos</h1>
+  <p class="nota">Los gastos pagados salen de la caja del día. Los pendientes no restan hasta que los marques como pagados.</p>
+
+  <section class="tarj" aria-labelledby="t-nuevo">
+    <h2 id="t-nuevo">Registrar gasto</h2>
+    <form id="f-gasto" novalidate>
+      <div class="campo"><label for="in-desc">Descripción</label><input type="text" id="in-desc" maxlength="120" placeholder="Ej. Pago de envío a Quito"></div>
+      <div class="dos">
+        <div class="campo"><label for="in-cat">Categoría</label>
+          <select id="in-cat">
+            <option value="transporte">Transporte</option><option value="envios">Envíos</option><option value="empaques">Empaques</option>
+            <option value="servicios">Servicios</option><option value="publicidad">Publicidad</option><option value="alquiler">Alquiler</option><option value="otros">Otros</option>
+          </select></div>
+        <div class="campo"><label for="in-valor">Valor ($)</label><input type="number" id="in-valor" min="0.01" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="dos">
+        <div class="campo"><label for="in-fecha">Fecha</label><input type="date" id="in-fecha"></div>
+        <div class="campo"><label for="in-medio">Forma de pago</label>
+          <select id="in-medio"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select></div>
+      </div>
+      <label class="check" for="in-pagado"><input type="checkbox" id="in-pagado" checked> Ya lo pagué</label>
+      <div class="campo"><label for="in-obs">Observaciones (opcional)</label><textarea id="in-obs" maxlength="300"></textarea></div>
+      <p class="aviso" id="e-gasto" role="alert" hidden><span></span></p>
+      <p class="aviso ok" id="o-gasto" role="status" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-gasto">Guardar gasto</button>
+    </form>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <h2 id="t-lista">Gastos</h2>
+    <div class="filtro" role="group" aria-label="Filtrar por estado">
+      <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+      <button type="button" data-f="pendiente" aria-pressed="false">Pendientes</button>
+      <button type="button" data-f="pagado" aria-pressed="false">Pagados</button>
+    </div>
+    <p class="total" id="r-total">Pagado este listado: $0.00 · Pendiente: $0.00</p>
+    <p class="aviso" id="e-lista" role="alert" hidden><span></span></p>
+    <div id="lista"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, gastos = [], filtro = 'todos';
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  var CAT = { transporte: 'Transporte', envios: 'Envíos', empaques: 'Empaques', servicios: 'Servicios', publicidad: 'Publicidad', alquiler: 'Alquiler', otros: 'Otros' };
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/VALOR_INVALIDO/.test(t)) return 'El valor debe ser mayor a 0.';
+    if (/YA_PAGADO/.test(t)) return 'Ese gasto ya estaba pagado.';
+    if (/GASTO_NO_ENCONTRADO/.test(t)) return 'No encontramos ese gasto. Recarga la página.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'Algo salió mal. Intenta de nuevo en un momento.';
+  }
+
+  function pintar() {
+    var ul = $('lista'); ul.textContent = '';
+    var lista = gastos.filter(function (g) { return filtro === 'todos' || g.estado_pago === filtro; });
+    var pag = 0, pen = 0;
+    lista.forEach(function (g) { if (g.estado_pago === 'pagado') pag += Number(g.valor); else pen += Number(g.valor); });
+    $('r-total').textContent = 'Pagado en esta lista: ' + dinero(pag) + ' · Pendiente: ' + dinero(pen);
+    if (!lista.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'No hay gastos en este filtro.'; ul.appendChild(v); return; }
+    lista.forEach(function (g) {
+      var row = document.createElement('div'); row.className = 'ent';
+      var info = document.createElement('div');
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = g.descripcion;
+      var s = document.createElement('div'); s.className = 's';
+      s.textContent = g.fecha + ' · ' + (CAT[g.categoria] || g.categoria) + ' · ' + g.medio + (g.observaciones ? ' · ' + g.observaciones : '');
+      var chip = document.createElement('span'); chip.className = 'chip ' + g.estado_pago; chip.textContent = g.estado_pago === 'pagado' ? 'PAGADO' : 'PENDIENTE';
+      info.appendChild(n); info.appendChild(s); info.appendChild(chip);
+      var acc = document.createElement('div'); acc.style.display = 'grid'; acc.style.gap = '6px'; acc.style.justifyItems = 'end';
+      var v2 = document.createElement('div'); v2.className = 'v'; v2.textContent = dinero(g.valor);
+      acc.appendChild(v2);
+      if (g.estado_pago === 'pendiente') {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Marcar pagado';
+        b.addEventListener('click', function () { pagar(g, b); });
+        acc.appendChild(b);
+      }
+      row.appendChild(info); row.appendChild(acc); ul.appendChild(row);
+    });
+  }
+  function cargar() {
+    return cliente.from('gastos').select('id, fecha, descripcion, categoria, valor, medio, estado_pago, observaciones').order('fecha', { ascending: false }).order('created_at', { ascending: false }).limit(200).then(function (r) {
+      if (r.error) { msg('e-lista', 'No pudimos cargar los gastos. Revisa tu internet e intenta de nuevo.'); return; }
+      gastos = r.data || []; pintar();
+    });
+  }
+  function pagar(g, b) {
+    msg('e-lista', ''); b.disabled = true; b.textContent = '…';
+    cliente.rpc('pagar_gasto', { p_gasto: g.id, p_medio: g.medio }).then(function (r) {
+      if (r.error) { b.disabled = false; b.textContent = 'Marcar pagado'; msg('e-lista', errMsg(r.error)); return; }
+      cargar();
+    });
+  }
+
+  document.querySelectorAll('.filtro button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filtro = b.getAttribute('data-f');
+      document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      pintar();
+    });
+  });
+
+  $('f-gasto').addEventListener('submit', function (e) {
+    e.preventDefault(); msg('e-gasto', ''); msg('o-gasto', '');
+    var desc = $('in-desc').value.trim(), valor = Number($('in-valor').value);
+    if (desc.length < 2) { msg('e-gasto', 'Escribe una descripción de al menos 2 letras.'); return; }
+    if (!(valor > 0 && valor < 10000000)) { msg('e-gasto', 'El valor debe ser mayor a 0.'); return; }
+    var b = $('b-gasto'); b.disabled = true; b.textContent = 'Guardando…';
+    cliente.rpc('registrar_gasto', {
+      p_descripcion: desc, p_categoria: $('in-cat').value, p_valor: Math.round(valor * 100) / 100, p_medio: $('in-medio').value,
+      p_pagado: $('in-pagado').checked, p_fecha: $('in-fecha').value || null, p_observaciones: $('in-obs').value.trim()
+    }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar gasto';
+      if (r.error) { msg('e-gasto', errMsg(r.error)); return; }
+      msg('o-gasto', r.data.estado_pago === 'pagado' ? 'Gasto guardado y restado de la caja.' : 'Gasto guardado como pendiente. Márcalo como pagado cuando lo pagues.');
+      $('f-gasto').reset(); $('in-pagado').checked = true; $('in-fecha').value = hoy();
+      cargar();
+    });
+  });
+
+  function hoy() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('e-lista', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      $('in-fecha').value = hoy(); cargar();
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

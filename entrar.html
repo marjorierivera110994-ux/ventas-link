@@ -89,6 +89,11 @@
   @keyframes sube { from { opacity: 0; transform: translateY(12px); } }
   .cambia { animation: sube .3s var(--ease) both; }
   @media (prefers-reduced-motion: reduce) { .bolsito, .estrella, .esq i, .entra > *, .cambia { animation: none; } .btn, .tope a { transition: none; } }
+  .con-ojo { position: relative; }
+  .con-ojo input { padding-right: 56px; }
+  .ojo { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; color: #5c5470; }
+  .ojo svg { width: 22px; height: 22px; }
+  .ojo:focus-visible { outline: 3px solid #22104f; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -100,12 +105,62 @@
 
   <section class="hero">
     <h1>Entra a <em>tu tienda</em></h1>
-    <p class="sub"><b>Sin contraseña.</b> Te enviamos un correo para entrar.</p>
+    <p class="sub">Entra con tu <b>correo y tu contraseña</b>, desde cualquier celular.</p>
     <img class="bolsito" src="logo/ventas-link-icono.svg" alt="" width="96" height="96">
   </section>
 
   <section class="tarj" id="caja" aria-live="polite" aria-busy="true">
     <div class="esq" id="v-carga" role="status"><span style="position:absolute;clip:rect(0 0 0 0)">Cargando…</span><i style="height:22px;width:55%"></i><i style="height:58px"></i><i style="height:58px;border-radius:999px"></i></div>
+
+    <form id="v-clave" hidden novalidate>
+      <h2>Entra a tu tienda</h2>
+      <div class="campo"><label for="in-clave-correo">Tu correo</label>
+        <input type="email" id="in-clave-correo" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="tucorreo@ejemplo.com"></div>
+      <div class="campo"><label for="in-clave">Tu contraseña</label>
+        <input type="password" id="in-clave" autocomplete="current-password" maxlength="100" placeholder="Tu contraseña"></div>
+      <p class="aviso" id="e-clave" role="alert" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-clave">Ingresar</button>
+      <div class="fila"><button type="button" class="link" id="b-olvide">¿Olvidaste tu contraseña?</button><button type="button" class="link" id="b-enlace-ir">Entrar con enlace al correo</button></div>
+      <p class="o">¿Eres nueva aquí?</p>
+      <button type="button" class="btn claro" id="b-alta-ir">Crear una cuenta nueva</button>
+    </form>
+
+    <form id="v-alta" hidden novalidate>
+      <h2>Crea tu cuenta</h2>
+      <p class="txt">Gratis para empezar. Cada tienda tiene su propia cuenta y solo tú la ves.</p>
+      <div class="campo"><label for="in-nombre">Tu nombre</label>
+        <input type="text" id="in-nombre" autocomplete="name" maxlength="60" placeholder="Cómo te llamas"></div>
+      <div class="campo"><label for="in-alta-correo">Tu correo</label>
+        <input type="email" id="in-alta-correo" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="tucorreo@ejemplo.com"></div>
+      <div class="campo"><label for="in-alta-clave">Contraseña (mínimo 8 caracteres)</label>
+        <input type="password" id="in-alta-clave" autocomplete="new-password" maxlength="100"></div>
+      <div class="campo"><label for="in-alta-clave2">Repite la contraseña</label>
+        <input type="password" id="in-alta-clave2" autocomplete="new-password" maxlength="100"></div>
+      <div class="campo"><label for="in-tienda">Nombre de tu tienda</label>
+        <input type="text" id="in-tienda" maxlength="60" placeholder="Ej. Dulces Marisol"></div>
+      <p class="aviso" id="e-alta" role="alert" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-alta">Crear mi cuenta</button>
+      <button type="button" class="link" id="b-alta-volver">Ya tengo cuenta: entrar</button>
+    </form>
+
+    <form id="v-recuperar" hidden novalidate>
+      <h2>Recupera tu contraseña</h2>
+      <p class="txt">Escribe tu correo y te enviaremos un enlace seguro para crear una contraseña nueva.</p>
+      <div class="campo"><label for="in-rec-correo">Tu correo</label>
+        <input type="email" id="in-rec-correo" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="tucorreo@ejemplo.com"></div>
+      <p class="aviso" id="e-rec" role="alert" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-rec">Enviarme el enlace</button>
+      <button type="button" class="link" id="b-rec-volver">Volver a entrar</button>
+    </form>
+
+    <form id="v-nueva" hidden novalidate>
+      <h2>Escribe tu contraseña nueva</h2>
+      <p class="txt">Mínimo 8 caracteres. Después entrarás directo a tu tienda.</p>
+      <div class="campo"><label for="in-nueva">Contraseña nueva</label>
+        <input type="password" id="in-nueva" autocomplete="new-password" maxlength="100"></div>
+      <p class="aviso" id="e-nueva" role="alert" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-nueva">Guardar y entrar</button>
+    </form>
 
     <form id="v-correo" hidden novalidate>
       <h2>Escribe tu correo</h2>
@@ -114,6 +169,7 @@
         <input type="email" id="in-correo" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="tucorreo@ejemplo.com" aria-describedby="e-correo"></div>
       <p class="aviso" id="e-correo" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span></span></p>
       <button type="submit" class="btn" id="b-enviar">Enviarme el correo</button>
+      <button type="button" class="link" id="b-clave-ir">Entrar con contraseña</button>
       <div id="google-caja" hidden>
         <p class="o">o</p>
         <button type="button" class="btn claro" id="b-google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4l3.8-3z"/><path fill="#EA4335" d="M12 5.1c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3c.9-2.7 3.4-4.7 6.4-4.7z"/></svg>Continuar con Google</button>
@@ -145,9 +201,9 @@
   </section>
 
   <ul class="confianza">
-    <li><span class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><span>Sin contraseñas que recordar<small>Entras desde un correo que te enviamos.</small></span></li>
+    <li><span class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><span>Tu tienda protegida con contraseña<small>Si cambias de celular, entras con tu correo y listo.</small></span></li>
     <li><span class="ic c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Tu tienda es solo tuya<small>Tus pedidos y tus datos de cobro solo los ves tú.</small></span></li>
-    <li><span class="ic n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3.2-5-3-5-.6S10.5 7 12 7zm0 0c1.5-3.2 5-3 5-.6S13.500 7 12 7z"/></svg></span><span>7 días gratis para empezar<small>No pedimos tarjeta.</small></span></li>
+    <li><span class="ic n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3.2-5-3-5-.6S10.5 7 12 7zm0 0c1.5-3.2 5-3 5-.6S13.500 7 12 7z"/></svg></span><span>Un solo plan para todo<small>$10 al mes o $100 al año, en Hotmart.</small></span></li>
   </ul>
 
   <p class="abajo">¿Aún no tienes tienda? <a href="onboarding-demo.html">Créala gratis</a></p>
@@ -162,8 +218,10 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var VL = window.VL, VISTAS = ['v-carga', 'v-correo', 'v-codigo', 'v-listo', 'v-caido'];
+  var VL = window.VL, VISTAS = ['v-carga', 'v-clave', 'v-alta', 'v-recuperar', 'v-nueva', 'v-correo', 'v-codigo', 'v-listo', 'v-caido'];
   var correo = '', ocupado = false, saliendo = false, reloj = null;
+  /* Si la página se abrió desde el enlace de "Olvidé mi contraseña", solo se pide la contraseña nueva (no se entra todavía). */
+  var enRecuperacion = /type=recovery/.test(String(location.hash || '')) || /(^|[?&])recuperar=1/.test(String(location.search || ''));
 
   function ver(id) {
     VISTAS.forEach(function (v) { $(v).hidden = v !== id; });
@@ -174,7 +232,7 @@
 
   /* Ya con sesión: quien tiene tienda va a su app; quien no, termina de crearla. */
   function seguir() {
-    if (saliendo) return; saliendo = true; ver('v-listo');
+    if (saliendo || enRecuperacion) return; saliendo = true; ver('v-listo');
     VL.miTienda().then(function (r) {
       if (!r.ok) { saliendo = false; ver('v-caido'); return; }
       if (r.tienda) { $('listo-t').textContent = '¡Hola de nuevo!'; $('listo-s').textContent = 'Abriendo ' + r.tienda.nombre + '…'; location.replace('app-vendedor.html'); }
@@ -230,6 +288,66 @@
     });
   }
 
+  /* ---- Entrar con correo y contraseña, crear cuenta, recuperar contraseña ---- */
+  function listoCon(titulo, texto) { $('listo-t').textContent = titulo; $('listo-s').textContent = texto; ver('v-listo'); }
+  function ocupar(b, texto) { b.disabled = true; b.dataset.antes = b.textContent; b.textContent = texto; }
+  function liberar(b) { b.disabled = false; b.textContent = b.dataset.antes || b.textContent; }
+
+  $('v-clave').addEventListener('submit', function (e) {
+    e.preventDefault(); if (ocupado) return;
+    var c = $('in-clave-correo').value.trim(), k = $('in-clave').value;
+    aviso('e-clave', '');
+    if (!VL.correoValido(c)) { aviso('e-clave', 'Escribe un correo válido, por ejemplo nombre@correo.com.'); $('in-clave-correo').focus(); return; }
+    if (!k) { aviso('e-clave', 'Escribe tu contraseña.'); $('in-clave').focus(); return; }
+    ocupado = true; var b = $('b-clave'); ocupar(b, 'Entrando…');
+    VL.entrarConClave(c, k).then(function (r) { ocupado = false; liberar(b); if (r.ok) seguir(); else aviso('e-clave', r.mensaje); });
+  });
+  $('b-olvide').addEventListener('click', function () { $('in-rec-correo').value = $('in-clave-correo').value.trim(); aviso('e-rec', ''); ver('v-recuperar'); $('in-rec-correo').focus(); });
+  $('b-alta-ir').addEventListener('click', function () { aviso('e-alta', ''); ver('v-alta'); $('in-nombre').focus(); });
+  $('b-enlace-ir').addEventListener('click', function () { ver('v-correo'); $('in-correo').focus(); });
+  $('b-clave-ir').addEventListener('click', function () { ver('v-clave'); $('in-clave-correo').focus(); });
+  $('b-alta-volver').addEventListener('click', function () { ver('v-clave'); });
+  $('b-rec-volver').addEventListener('click', function () { ver('v-clave'); });
+
+  $('v-alta').addEventListener('submit', function (e) {
+    e.preventDefault(); if (ocupado) return;
+    var nombre = $('in-nombre').value.trim(), c = $('in-alta-correo').value.trim(), k = $('in-alta-clave').value, k2 = $('in-alta-clave2').value, tienda = $('in-tienda').value.trim();
+    aviso('e-alta', '');
+    var falta = !nombre ? 'Escribe tu nombre.' : !VL.correoValido(c) ? 'Escribe un correo válido, por ejemplo nombre@correo.com.' : k.length < 8 ? 'La contraseña debe tener al menos 8 caracteres.' : k !== k2 ? 'Las dos contraseñas no son iguales.' : tienda.length < 2 ? 'Escribe el nombre de tu tienda.' : '';
+    if (falta) { aviso('e-alta', falta); return; }
+    ocupado = true; var b = $('b-alta'); ocupar(b, 'Creando tu cuenta…');
+    VL.crearCuentaConClave({ nombre: nombre, correo: c, clave: k, tienda: tienda }).then(function (r) {
+      ocupado = false; liberar(b);
+      if (!r.ok) { aviso('e-alta', r.mensaje); return; }
+      if (r.sesion) { seguir(); return; }
+      correo = c.toLowerCase(); listoCon('Revisa tu correo', 'Te enviamos un enlace a ' + correo + '. Ábrelo y toca el botón para confirmar tu cuenta. Si no llega, mira en Spam.');
+    });
+  });
+
+  $('v-recuperar').addEventListener('submit', function (e) {
+    e.preventDefault(); if (ocupado) return;
+    var c = $('in-rec-correo').value.trim(); aviso('e-rec', '');
+    if (!VL.correoValido(c)) { aviso('e-rec', 'Escribe un correo válido, por ejemplo nombre@correo.com.'); return; }
+    ocupado = true; var b = $('b-rec'); ocupar(b, 'Enviando…');
+    VL.pedirRecuperacion(c).then(function (r) {
+      ocupado = false; liberar(b);
+      if (!r.ok) { aviso('e-rec', r.mensaje); return; }
+      listoCon('Revisa tu correo', 'Si ' + c + ' tiene una cuenta, te llegará un enlace para crear una contraseña nueva. Revisa Spam.');
+    });
+  });
+
+  $('v-nueva').addEventListener('submit', function (e) {
+    e.preventDefault(); if (ocupado) return;
+    var k = $('in-nueva').value; aviso('e-nueva', '');
+    if (k.length < 8) { aviso('e-nueva', 'La contraseña debe tener al menos 8 caracteres.'); $('in-nueva').focus(); return; }
+    ocupado = true; var b = $('b-nueva'); ocupar(b, 'Guardando…');
+    VL.cambiarClave(k).then(function (r) {
+      ocupado = false; liberar(b);
+      if (!r.ok) { aviso('e-nueva', r.mensaje); return; }
+      enRecuperacion = false; saliendo = false; seguir();
+    });
+  });
+
   $('v-correo').addEventListener('submit', function (e) { e.preventDefault(); enviar(false); });
   $('v-codigo').addEventListener('submit', function (e) { e.preventDefault(); entrar(); });
   $('in-correo').addEventListener('input', function () { $('c-correo').classList.remove('err'); aviso('e-correo', ''); });
@@ -245,12 +363,36 @@
     if (!VL || !VL.listo) { ver('v-caido'); return; }
     var vencido = VL.errorDeEnlace();
     VL.alCambiar(function (evento, s) { if (evento === 'SIGNED_IN' && s) seguir(); });
+    if (enRecuperacion) { ver('v-nueva'); $('in-nueva').focus({ preventScroll: true }); return; }
     VL.sesion().then(function (s) {
       if (s) { seguir(); return; }
-      ver('v-correo'); if (vencido) aviso('e-correo', vencido);
+      ver('v-clave'); if (vencido) aviso('e-clave', vencido);
       VL.metodos().then(function (m) { $('google-caja').hidden = !m.google; });
     });
   }
+  /* Ojo para ver o esconder la contraseña en cada campo de contraseña. */
+  var OJO_ABIERTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var OJO_TACHADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.5 17.5 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function ponerOjos() {
+    document.querySelectorAll('input[type="password"]').forEach(function (inp) {
+      if (inp.dataset.ojo) return;
+      inp.dataset.ojo = '1';
+      var caja = document.createElement('div'); caja.className = 'con-ojo';
+      inp.parentNode.insertBefore(caja, inp); caja.appendChild(inp);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ojo';
+      b.setAttribute('aria-label', 'Mostrar contraseña'); b.setAttribute('aria-pressed', 'false'); b.innerHTML = OJO_ABIERTO;
+      b.addEventListener('click', function () {
+        var mostrar = inp.type === 'password';
+        inp.type = mostrar ? 'text' : 'password';
+        b.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+        b.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        b.innerHTML = mostrar ? OJO_TACHADO : OJO_ABIERTO;
+        inp.focus({ preventScroll: true });
+      });
+      caja.appendChild(b);
+    });
+  }
+  ponerOjos();
   arrancar();
   window.__entrar = { ver: ver, aviso: aviso, cuentaAtras: cuentaAtras, pintarEspera: pintarEspera };
 })();

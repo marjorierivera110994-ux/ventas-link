@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avisos — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534; --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .av { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgb(34 16 79 / .08); text-decoration: none; }
+  .av .t { font-weight: 700; font-size: 15px; }
+  .av .c { min-width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; background: color-mix(in oklab, #ffc83d 30%, white); color: #7a4d00; }
+  .av:hover .t { text-decoration: underline; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+  .mini { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Avisos</h1>
+  <p class="nota">Lo que necesita tu atención ahora. Se actualiza cada vez que abres esta pantalla.</p>
+
+  <section class="tarj" aria-labelledby="t-avisos">
+    <h2 id="t-avisos" style="font-family:var(--f-d);font-size:18px">Pendientes</h2>
+    <p class="aviso" id="e-av" role="alert" hidden><span></span></p>
+    <div id="lista" style="margin-top:8px"><p class="vacio">Cargando…</p></div>
+    <button type="button" class="mini" id="b-recargar">Actualizar</button>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null;
+  function msg(m) { var a = $('e-av'); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos cargar tus avisos. Intenta de nuevo.';
+  }
+
+  function cargar() {
+    msg('');
+    cliente.rpc('notificaciones').then(function (r) {
+      if (r.error) { msg(errMsg(r.error)); $('lista').textContent = ''; return; }
+      var ul = $('lista'); ul.textContent = '';
+      var filas = r.data || [];
+      if (!filas.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todo al día. No hay nada que atender.'; ul.appendChild(v); return; }
+      filas.forEach(function (f) {
+        var a = document.createElement('a'); a.className = 'av'; a.href = f.ruta;
+        var t = document.createElement('span'); t.className = 't'; t.textContent = f.titulo;
+        var c = document.createElement('span'); c.className = 'c'; c.textContent = f.cantidad;
+        c.setAttribute('aria-label', f.cantidad + ' en: ' + f.titulo);
+        a.appendChild(t); a.appendChild(c); ul.appendChild(a);
+      });
+    });
+  }
+
+  $('b-recargar').addEventListener('click', cargar);
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) { if (!s) { location.replace('entrar.html'); return; } cargar(); });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

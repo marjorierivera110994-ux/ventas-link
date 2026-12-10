@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clientes — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  .app { max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .campo input, .campo textarea { width: 100%; min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 14px; font-size: 16px; }
+  .campo textarea { min-height: 60px; padding: 8px 14px; }
+  .campo label { display: block; font-size: 13px; font-weight: 700; margin: 8px 0 4px; }
+  .campo input:focus-visible, .campo textarea:focus-visible { border-color: var(--tinta); outline: none; }
+  .fila { padding: 12px 0; border-bottom: 1px solid rgb(34 16 79 / .08); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .fila .n { font-weight: 700; overflow-wrap: anywhere; }
+  .fila .s { font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+  .fila .t { text-align: right; font-weight: 800; }
+  .fila .t small { display: block; font-weight: 500; font-size: 12px; color: var(--texto-2); }
+  .fila .debe { grid-column: 1 / -1; font-size: 14px; font-weight: 800; color: #9a3412; }
+  .fila .det { grid-column: 1 / -1; }
+  .mini { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; justify-self: start; }
+  .btn { min-height: 46px; padding: 0 18px; border-radius: 999px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; font-weight: 800; font-size: 15px; margin-top: 10px; width: 100%; }
+  .btn[disabled] { opacity: .5; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: #9a3412; }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: #166534; }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Clientes</h1>
+  <p class="nota">Clientes que ya pagaron al menos un pedido. Se agrupan por teléfono, o por nombre si no dejaron teléfono. Con el teléfono puedes guardar su dirección y ver lo que debe.</p>
+
+  <section class="tarj">
+    <div class="campo"><label for="in-buscar" class="nota" style="display:block;margin:0 0 6px">Buscar por nombre o teléfono</label>
+      <input type="search" id="in-buscar" placeholder="Escribe un nombre o número" autocomplete="off"></div>
+    <p class="aviso" id="e-gen" role="alert" hidden><span></span></p>
+    <p class="aviso ok" id="o-gen" role="status" hidden><span></span></p>
+    <div id="lista"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, tiendaId = null, clientes = [], fichas = {}, saldos = {};
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+
+  function aviso(m) { var a = $('e-gen'); a.querySelector('span').textContent = m || ''; a.hidden = !m; $('o-gen').hidden = true; }
+  function ok(m) { var a = $('o-gen'); a.querySelector('span').textContent = m || ''; a.hidden = !m; $('e-gen').hidden = true; }
+  function soloDigitos(s) { return String(s || '').replace(/\D/g, ''); }
+  function llave(p) { return (p.comprador_tel && soloDigitos(p.comprador_tel)) || String(p.comprador_nombre || '').trim().toLowerCase(); }
+  function errMsg(e) {
+    var t = String((e && (e.message || e.code)) || '');
+    if (/23514|check constraint/i.test(t)) return 'Revisa los datos: algún texto es demasiado largo.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos guardar la ficha. Intenta de nuevo.';
+  }
+
+  function agrupar(pedidos) {
+    var mapa = {};
+    pedidos.forEach(function (p) {
+      var k = llave(p); if (!k) return;
+      var c = mapa[k] || (mapa[k] = { nombre: p.comprador_nombre || 'Cliente', tel: soloDigitos(p.comprador_tel), pedidos: 0, total: 0 });
+      c.pedidos += 1; c.total += Number(p.subtotal) || 0;
+    });
+    return Object.keys(mapa).map(function (k) { return mapa[k]; }).sort(function (a, b) { return b.total - a.total; });
+  }
+
+  function formularioFicha(c, row) {
+    var f = fichas[c.tel] || {};
+    var box = document.createElement('div'); box.className = 'det'; box.hidden = true;
+    var campos = [['direccion', 'Dirección', f.direccion || ''], ['ciudad', 'Ciudad', f.ciudad || ''], ['observaciones', 'Observaciones', f.observaciones || '']];
+    var inputs = {};
+    campos.forEach(function (x) {
+      var l = document.createElement('label'); l.textContent = x[1]; l.setAttribute('for', 'f-' + x[0] + '-' + c.tel);
+      var el = x[0] === 'observaciones' ? document.createElement('textarea') : document.createElement('input');
+      el.id = 'f-' + x[0] + '-' + c.tel; el.value = x[2]; el.maxLength = x[0] === 'direccion' ? 200 : x[0] === 'ciudad' ? 80 : 300;
+      inputs[x[0]] = el; box.appendChild(l); box.appendChild(el);
+    });
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Guardar ficha';
+    b.addEventListener('click', function () {
+      b.disabled = true; b.textContent = 'Guardando…';
+      cliente.from('fichas_clientas').upsert({
+        tienda_id: tiendaId, telefono: c.tel,
+        direccion: inputs.direccion.value.trim() || null, ciudad: inputs.ciudad.value.trim() || null,
+        observaciones: inputs.observaciones.value.trim() || null, nombre: c.nombre || null, updated_at: new Date().toISOString()
+      }, { onConflict: 'tienda_id,telefono' }).then(function (r) {
+        b.disabled = false; b.textContent = 'Guardar ficha';
+        if (r.error) { aviso(errMsg(r.error)); return; }
+        ok('Ficha guardada.'); cargarFichas().then(pintar);
+      });
+    });
+    box.appendChild(b);
+    return box;
+  }
+
+  function pintar() {
+    var q = $('in-buscar').value.trim().toLowerCase(), ul = $('lista'); ul.textContent = '';
+    var lista = clientes.filter(function (c) { return !q || c.nombre.toLowerCase().indexOf(q) !== -1 || String(c.tel).indexOf(q) !== -1; });
+    if (!lista.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = clientes.length ? 'Ninguna clienta coincide con la búsqueda.' : 'Todavía no tienes clientes con pedidos pagados.'; ul.appendChild(v); return; }
+    lista.forEach(function (c) {
+      var row = document.createElement('div'); row.className = 'fila';
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = fichas[c.tel] && fichas[c.tel].nombre ? fichas[c.tel].nombre : c.nombre;
+      var s = document.createElement('div'); s.className = 's';
+      var f = fichas[c.tel] || {};
+      s.textContent = c.tel ? 'Tel: ' + c.tel + (f.ciudad ? ' · ' + f.ciudad : '') : 'Sin teléfono';
+      var t = document.createElement('div'); t.className = 't'; t.textContent = fmt.format(c.total);
+      var sm = document.createElement('small'); sm.textContent = c.pedidos + (c.pedidos === 1 ? ' pedido' : ' pedidos'); t.appendChild(sm);
+      row.appendChild(n); row.appendChild(t); row.appendChild(s);
+      var debe = saldos[c.tel] || 0;
+      if (debe > 0) { var d = document.createElement('div'); d.className = 'debe'; d.textContent = 'Debe: ' + fmt.format(debe); row.appendChild(d); }
+      if (c.tel) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Ver ficha';
+        var form = formularioFicha(c, row);
+        b.addEventListener('click', function () { form.hidden = !form.hidden; b.textContent = form.hidden ? 'Ver ficha' : 'Cerrar ficha'; });
+        row.appendChild(b); row.appendChild(form);
+        if (f.direccion) { var dir = document.createElement('div'); dir.className = 's'; dir.textContent = 'Dirección: ' + f.direccion; row.appendChild(dir); }
+      } else {
+        var sn = document.createElement('div'); sn.className = 'nota'; sn.textContent = 'Esta clienta no dejó teléfono, así que no se puede guardar su ficha.'; row.appendChild(sn);
+      }
+      ul.appendChild(row);
+    });
+  }
+
+  function cargarFichas() {
+    return cliente.from('fichas_clientas').select('telefono, nombre, direccion, ciudad, observaciones').then(function (r) {
+      fichas = {};
+      if (!r.error) (r.data || []).forEach(function (f) { fichas[f.telefono] = f; });
+      return r;
+    });
+  }
+  function cargarSaldos() {
+    return cliente.from('cuentas_cobrar_resumen').select('cliente_tel, saldo, estado').then(function (r) {
+      saldos = {};
+      if (!r.error) (r.data || []).forEach(function (c) { if (c.cliente_tel) { var k = soloDigitos(c.cliente_tel); saldos[k] = (saldos[k] || 0) + (Number(c.saldo) || 0); } });
+    });
+  }
+  function cargar() {
+    return Promise.all([
+      cliente.from('pedidos').select('comprador_nombre, comprador_tel, subtotal, estado').in('estado', ['pagado', 'entregado']),
+      cargarFichas(), cargarSaldos()
+    ]).then(function (rs) {
+      if (rs[0].error) { aviso('No pudimos cargar tus clientes. Revisa tu internet e intenta de nuevo.'); $('lista').textContent = ''; return; }
+      clientes = agrupar(rs[0].data || []); pintar();
+    });
+  }
+  $('in-buscar').addEventListener('input', pintar);
+
+  function arrancar() {
+    if (!VL || !VL.listo) { aviso('No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      return VL.miTienda().then(function (t) {
+        if (!t.ok || !t.tienda) { aviso('Todavía no tienes una tienda creada.'); return; }
+        tiendaId = t.tienda.id;
+        return cargar();
+      });
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

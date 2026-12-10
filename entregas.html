@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entregas — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .filtro { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filtro button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; }
+  .filtro button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .ent { padding: 14px 0; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  .ent .n { font-weight: 800; font-size: 16px; overflow-wrap: anywhere; }
+  .ent .s { font-size: 14px; color: var(--texto-2); overflow-wrap: anywhere; margin-top: 2px; }
+  .ent ul { margin: 6px 0 0 18px; font-size: 14px; }
+  .cifras { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 14px; }
+  .cifras b { font-weight: 800; }
+  .campo { margin-top: 10px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .campo input, .campo select, .campo textarea { width: 100%; min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 16px; }
+  .campo textarea { min-height: 56px; padding: 8px 12px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini { min-height: 44px; padding: 0 14px; border-radius: 999px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; font-weight: 800; font-size: 14px; margin-top: 10px; width: 100%; }
+  .mini[disabled] { opacity: .5; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 3px 8px; border-radius: 999px; margin-top: 6px; }
+  .chip.por_preparar { background: color-mix(in oklab, #ffc83d 30%, white); color: #7a4d00; }
+  .chip.preparado { background: color-mix(in oklab, #86d4ff 30%, white); color: #0b4a6e; }
+  .chip.enviado { background: color-mix(in oklab, #c4b5fd 35%, white); color: #4c1d95; }
+  .chip.entregado { background: color-mix(in oklab, #22c55e 18%, white); color: var(--ok); }
+  .chip.no_entregado { background: color-mix(in oklab, #ff7a1a 22%, white); color: var(--error); }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Entregas</h1>
+  <p class="nota">Aquí ves qué hay que preparar y enviar. El costo de envío se guarda aparte del valor de los productos. Al marcar un pedido pagado como entregado, también se descuenta el stock.</p>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <div class="filtro" role="group" aria-label="Filtrar por estado de entrega">
+      <button type="button" data-f="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-f="por_preparar" aria-pressed="false">Por preparar</button>
+      <button type="button" data-f="preparado" aria-pressed="false">Preparadas</button>
+      <button type="button" data-f="enviado" aria-pressed="false">Enviadas</button>
+      <button type="button" data-f="entregado" aria-pressed="false">Entregadas</button>
+      <button type="button" data-f="no_entregado" aria-pressed="false">No entregadas</button>
+    </div>
+    <p class="aviso" id="e-lista" role="alert" hidden><span></span></p>
+    <p class="aviso ok" id="o-lista" role="status" hidden><span></span></p>
+    <div id="lista" style="margin-top:8px"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, entregas = [], filtro = 'todas';
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  var ETIQ = { por_preparar: 'POR PREPARAR', preparado: 'PREPARADO', enviado: 'ENVIADO', entregado: 'ENTREGADO', no_entregado: 'NO ENTREGADO' };
+  var MODO = { retiro: 'Retiro en tienda', domicilio: 'Entrega a domicilio' };
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/COSTO_ENVIO_INVALIDO/.test(t)) return 'El costo de envío no puede ser negativo.';
+    if (/ENTREGA_NO_ENCONTRADA/.test(t)) return 'No encontramos esa entrega. Recarga la página.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'Algo salió mal. Intenta de nuevo en un momento.';
+  }
+
+  function pintar() {
+    var ul = $('lista'); ul.textContent = '';
+    var lista = entregas.filter(function (e) { return filtro === 'todas' || e.estado_entrega === filtro; });
+    if (!lista.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = entregas.length ? 'No hay entregas en este filtro.' : 'Todavía no hay pedidos para entregar.'; ul.appendChild(v); return; }
+    lista.forEach(function (e) {
+      var p = e.pedido || {};
+      var card = document.createElement('div'); card.className = 'ent';
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = 'Pedido ' + (p.numero || '') + ' · ' + (p.comprador_nombre || 'Cliente');
+      var s = document.createElement('div'); s.className = 's';
+      s.textContent = (MODO[p.entrega_modo] || p.entrega_modo || '') + (p.direccion ? ' · ' + p.direccion : '') + (p.comprador_tel ? ' · Tel: ' + p.comprador_tel : '');
+      var lis = document.createElement('ul');
+      (p.pedido_items || []).forEach(function (it) { var li = document.createElement('li'); li.textContent = it.cantidad + ' × ' + it.nombre + (it.variante ? ' (' + it.variante + ')' : ''); lis.appendChild(li); });
+      var productos = Number(p.subtotal) || 0, envio = Number(p.costo_envio) || 0;
+      var cif = document.createElement('div'); cif.className = 'cifras';
+      [['Productos', dinero(productos)], ['Envío', dinero(envio)], ['Total', dinero(productos + envio)]].forEach(function (x) {
+        var sp = document.createElement('span'); sp.textContent = x[0] + ': '; var b = document.createElement('b'); b.textContent = x[1]; sp.appendChild(b); cif.appendChild(sp);
+      });
+      var chip = document.createElement('span'); chip.className = 'chip ' + e.estado_entrega; chip.textContent = ETIQ[e.estado_entrega] || e.estado_entrega;
+      card.appendChild(n); card.appendChild(s); card.appendChild(lis); card.appendChild(cif); card.appendChild(chip);
+
+      var f = document.createElement('div'); f.className = 'campo';
+      var dos = document.createElement('div'); dos.className = 'dos';
+      var selEst = document.createElement('select'); selEst.setAttribute('aria-label', 'Estado de la entrega del pedido ' + p.numero);
+      Object.keys(ETIQ).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = ETIQ[k].charAt(0) + ETIQ[k].slice(1).toLowerCase(); if (k === e.estado_entrega) o.selected = true; selEst.appendChild(o); });
+      var resp = document.createElement('input'); resp.type = 'text'; resp.maxLength = 80; resp.value = e.responsable || ''; resp.placeholder = 'Responsable'; resp.setAttribute('aria-label', 'Responsable del pedido ' + p.numero);
+      dos.appendChild(selEst); dos.appendChild(resp);
+      var dos2 = document.createElement('div'); dos2.className = 'dos';
+      var envInp = document.createElement('input'); envInp.type = 'number'; envInp.min = '0'; envInp.step = '0.01'; envInp.inputMode = 'decimal'; envInp.value = String(envio); envInp.setAttribute('aria-label', 'Costo de envío del pedido ' + p.numero);
+      var obs = document.createElement('input'); obs.type = 'text'; obs.maxLength = 300; obs.value = e.observaciones || ''; obs.placeholder = 'Observaciones'; obs.setAttribute('aria-label', 'Observaciones del pedido ' + p.numero);
+      dos2.appendChild(envInp); dos2.appendChild(obs);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Guardar entrega';
+      b.addEventListener('click', function () { guardar(e, selEst.value, resp.value.trim(), obs.value.trim(), envInp.value, b); });
+      f.appendChild(dos); f.appendChild(dos2); f.appendChild(b);
+      card.appendChild(f);
+      ul.appendChild(card);
+    });
+  }
+
+  function guardar(e, estado, responsable, obs, envioTxt, b) {
+    msg('e-lista', ''); msg('o-lista', '');
+    var envio = envioTxt === '' ? null : Math.round(Number(envioTxt) * 100) / 100;
+    if (envio !== null && !(envio >= 0 && envio < 10000000)) { msg('e-lista', 'El costo de envío no puede ser negativo.'); return; }
+    b.disabled = true; b.textContent = 'Guardando…';
+    cliente.rpc('actualizar_entrega', { p_pedido: e.pedido_id, p_estado: estado, p_responsable: responsable, p_observaciones: obs, p_costo_envio: envio }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar entrega';
+      if (r.error) { msg('e-lista', errMsg(r.error)); return; }
+      var pasó = r.data && r.data.pedido_actualizado;
+      msg('o-lista', pasó ? 'Entrega guardada. El pedido quedó como entregado y el stock se actualizó.' : 'Entrega guardada.');
+      cargar();
+    });
+  }
+
+  function cargar() {
+    return cliente.from('entregas').select('id, pedido_id, estado_entrega, responsable, observaciones, pedido:pedidos(numero, comprador_nombre, comprador_tel, direccion, entrega_modo, subtotal, costo_envio, estado, pedido_items(nombre, variante, cantidad))').order('actualizado_at', { ascending: false }).limit(200).then(function (r) {
+      if (r.error) { msg('e-lista', 'No pudimos cargar las entregas. Revisa tu internet e intenta de nuevo.'); return; }
+      entregas = (r.data || []).filter(function (x) { return x.pedido; });
+      pintar();
+    });
+  }
+
+  document.querySelectorAll('.filtro button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filtro = b.getAttribute('data-f') === 'todas' ? 'todas' : b.getAttribute('data-f');
+      document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      pintar();
+    });
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('e-lista', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) { if (!s) { location.replace('entrar.html'); return; } cargar(); });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

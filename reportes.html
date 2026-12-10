@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reportes — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .filtro { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filtro button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; }
+  .filtro button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .campo input { width: 100%; min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 16px; }
+  .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .cifra { background: var(--beige); border-radius: 16px; padding: 12px; }
+  .cifra .l { font-size: 13px; color: var(--texto-2); font-weight: 700; }
+  .cifra .v { font-family: var(--f-d); font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .barras { display: flex; align-items: flex-end; gap: 4px; height: 160px; margin-top: 12px; padding-bottom: 4px; border-bottom: 1px solid rgb(34 16 79 / .15); }
+  .barra { flex: 1; min-width: 6px; background: linear-gradient(180deg, #94d5fa, #86d4ff); border-radius: 6px 6px 0 0; position: relative; }
+  .barra span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 10px; white-space: nowrap; color: var(--texto-2); margin-bottom: 2px; }
+  .etq { display: flex; gap: 4px; font-size: 10px; color: var(--texto-2); margin-top: 4px; }
+  .etq span { flex: 1; min-width: 6px; text-align: center; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  th { font-size: 12px; color: var(--texto-2); }
+  td.n, th.n { text-align: right; }
+  .acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .acc button { min-height: 44px; padding: 0 14px; border-radius: 999px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; font-weight: 800; font-size: 14px; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 12px 0; color: var(--texto-2); }
+  @media print { .tope, .filtro, .acc, .campo, .no-imprimir { display: none !important; } body { background: #fff; } .tarj { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope no-imprimir"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Reportes</h1>
+  <p class="nota">Elige el periodo. Las ventas cuentan por la fecha en que se crearon los pedidos.</p>
+
+  <section class="tarj" aria-labelledby="t-rango">
+    <div class="filtro no-imprimir" role="group" aria-label="Periodo rápido">
+      <button type="button" data-r="mes" aria-pressed="true">Este mes</button>
+      <button type="button" data-r="mesant" aria-pressed="false">Mes anterior</button>
+      <button type="button" data-r="anio" aria-pressed="false">Este año</button>
+    </div>
+    <div class="dos">
+      <div class="campo"><label for="r-desde">Desde</label><input id="r-desde" type="date"></div>
+      <div class="campo"><label for="r-hasta">Hasta</label><input id="r-hasta" type="date"></div>
+    </div>
+    <p class="aviso" id="e-rep" role="alert" hidden><span></span></p>
+    <div class="resumen" aria-live="polite">
+      <div class="cifra"><div class="l">Ventas cobradas</div><div class="v" id="r-cobrado">$0.00</div></div>
+      <div class="cifra"><div class="l">Pedidos del periodo</div><div class="v" id="r-pedidos">0</div></div>
+      <div class="cifra"><div class="l">Pedidos cancelados</div><div class="v" id="r-canc">0</div></div>
+      <div class="cifra"><div class="l">Cuentas pendientes</div><div class="v" id="r-cuentas">$0.00</div></div>
+    </div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-evo">
+    <h2 id="t-evo">Evolución de ventas</h2>
+    <div class="barras" id="barras" role="img" aria-label="Gráfico de ventas cobradas por día"></div>
+    <div class="etq" id="etq"></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-diarias">
+    <h2 id="t-diarias">Ventas por día</h2>
+    <div id="tab-diarias"></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-mas">
+    <h2 id="t-mas">Productos más vendidos</h2>
+    <div id="tab-mas"></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-menos">
+    <h2 id="t-menos">Productos menos vendidos</h2>
+    <div id="tab-menos"></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-rent">
+    <h2 id="t-rent">Productos más rentables</h2>
+    <p class="nota">Ganancia = ventas − costo promedio de compra. Ver detalle en <a href="ganancias.html">Ganancias por producto</a>.</p>
+    <div id="tab-rent"></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-frec">
+    <h2 id="t-frec">Clientas frecuentes</h2>
+    <div id="tab-frec"></div>
+  </section>
+
+  <section class="tarj no-imprimir" aria-labelledby="t-desc">
+    <h2 id="t-desc">Descargar</h2>
+    <div class="acc">
+      <button type="button" id="b-csv">Descargar en Excel (CSV)</button>
+      <button type="button" id="b-pdf">Imprimir o guardar como PDF</button>
+    </div>
+    <p class="nota">El archivo CSV se abre en Excel o Google Sheets. El PDF se guarda desde la opción de imprimir de tu navegador.</p>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, TZ = 'America/Guayaquil';
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  var datos = { diarias: [], mas: [], menos: [], rent: [], frec: [] };
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+  function msg(m) { var a = $('e-rep'); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos preparar el reporte. Intenta de nuevo.';
+  }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function rango(tipo) {
+    var h = new Date(), d1, d2;
+    if (tipo === 'mes') { d1 = new Date(h.getFullYear(), h.getMonth(), 1); d2 = new Date(h.getFullYear(), h.getMonth() + 1, 0); }
+    if (tipo === 'mesant') { d1 = new Date(h.getFullYear(), h.getMonth() - 1, 1); d2 = new Date(h.getFullYear(), h.getMonth(), 0); }
+    if (tipo === 'anio') { d1 = new Date(h.getFullYear(), 0, 1); d2 = new Date(h.getFullYear(), 11, 31); }
+    $('r-desde').value = iso(d1); $('r-hasta').value = iso(d2);
+  }
+  function diaDe(ts) { return new Date(ts).toLocaleDateString('sv-SE', { timeZone: TZ }); }
+  function tabla(id, cab, filas, vacioTxt) {
+    var c = $(id); c.textContent = '';
+    if (!filas.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = vacioTxt; c.appendChild(v); return; }
+    var t = document.createElement('table'), tr = document.createElement('tr');
+    cab.forEach(function (h, i) { var th = document.createElement('th'); th.textContent = h; if (i > 0) th.className = 'n'; tr.appendChild(th); });
+    t.appendChild(tr);
+    filas.forEach(function (f) {
+      var r = document.createElement('tr');
+      f.forEach(function (x, i) { var td = document.createElement('td'); td.textContent = x; if (i > 0) td.className = 'n'; r.appendChild(td); });
+      t.appendChild(r);
+    });
+    c.appendChild(t);
+  }
+
+  function cargar() {
+    msg('');
+    var desde = $('r-desde').value, hasta = $('r-hasta').value;
+    if (!desde || !hasta) return;
+    if (hasta < desde) { msg('La fecha "hasta" debe ser igual o posterior a "desde".'); return; }
+    var ini = desde + 'T00:00:00-05:00', fin = hasta + 'T23:59:59-05:00';
+    Promise.all([
+      cliente.from('pedidos').select('estado, numero, subtotal, comprador_nombre, comprador_tel, pagado_at, created_at, pedido_items(nombre, cantidad, total)').gte('created_at', ini).lte('created_at', fin).limit(2000),
+      cliente.rpc('ganancias_por_producto', { p_desde: desde, p_hasta: hasta }),
+      cliente.from('cuentas_cobrar_resumen').select('saldo, estado')
+    ]).then(function (rs) {
+      if (rs[0].error) { msg(errMsg(rs[0].error)); return; }
+      var peds = rs[0].data || [];
+      var pagados = peds.filter(function (p) { return (p.estado === 'pagado' || p.estado === 'entregado') && p.pagado_at; });
+      var cancelados = peds.filter(function (p) { return p.estado === 'cancelado'; }).length;
+      var cobrado = pagados.reduce(function (s, p) { return s + Number(p.subtotal || 0); }, 0);
+      $('r-cobrado').textContent = dinero(cobrado);
+      $('r-pedidos').textContent = String(peds.filter(function (p) { return p.estado !== 'cancelado'; }).length);
+      $('r-canc').textContent = String(cancelados);
+      var pend = ((rs[2].data) || []).filter(function (c) { return c.estado !== 'pagado'; }).reduce(function (s, c) { return s + Number(c.saldo || 0); }, 0);
+      $('r-cuentas').textContent = dinero(pend);
+
+      var porDia = {}; pagados.forEach(function (p) { var d = diaDe(p.pagado_at); porDia[d] = (porDia[d] || 0) + Number(p.subtotal || 0); });
+      var dias = Object.keys(porDia).sort();
+      datos.diarias = dias.map(function (d) { return [d, dinero(porDia[d])]; });
+      tabla('tab-diarias', ['Día', 'Ventas'], datos.diarias, 'No hay ventas cobradas en este periodo.');
+      pintarBarras(dias, porDia);
+
+      var cant = {}, valor = {};
+      pagados.forEach(function (p) { (p.pedido_items || []).forEach(function (i) { cant[i.nombre] = (cant[i.nombre] || 0) + Number(i.cantidad || 0); valor[i.nombre] = (valor[i.nombre] || 0) + Number(i.total || 0); }); });
+      var nombres = Object.keys(cant);
+      var mas = nombres.slice().sort(function (a, b) { return cant[b] - cant[a]; }).slice(0, 10);
+      var menos = nombres.slice().sort(function (a, b) { return cant[a] - cant[b]; }).slice(0, 10);
+      datos.mas = mas.map(function (n) { return [n, cant[n] + ' uds', dinero(valor[n])]; });
+      datos.menos = menos.map(function (n) { return [n, cant[n] + ' uds', dinero(valor[n])]; });
+      tabla('tab-mas', ['Producto', 'Unidades', 'Ventas'], datos.mas, 'Aún no hay ventas de productos en este periodo.');
+      tabla('tab-menos', ['Producto', 'Unidades', 'Ventas'], datos.menos, 'Aún no hay ventas de productos en este periodo.');
+
+      var rent = (rs[1].data || []).filter(function (f) { return f.tiene_costo; }).slice(0, 10);
+      datos.rent = rent.map(function (f) { return [f.nombre, dinero(f.ventas), dinero(f.ganancia)]; });
+      tabla('tab-rent', ['Producto', 'Ventas', 'Ganancia'], datos.rent, 'Registra las compras de tus productos para ver cuáles son más rentables.');
+
+      var clientas = {};
+      pagados.forEach(function (p) {
+        var k = p.comprador_tel || (p.comprador_nombre || 'Cliente');
+        var c = clientas[k] || (clientas[k] = { nombre: p.comprador_nombre || 'Cliente', pedidos: 0, total: 0 });
+        c.pedidos++; c.total += Number(p.subtotal || 0);
+      });
+      var lista = Object.keys(clientas).map(function (k) { return clientas[k]; }).sort(function (a, b) { return b.pedidos - a.pedidos || b.total - a.total; }).slice(0, 10);
+      datos.frec = lista.map(function (c) { return [c.nombre, String(c.pedidos), dinero(c.total)]; });
+      tabla('tab-frec', ['Clienta', 'Pedidos', 'Compras'], datos.frec, 'Aún no hay clientas con compras pagadas en este periodo.');
+    });
+  }
+
+  function pintarBarras(dias, porDia) {
+    var b = $('barras'), e = $('etq'); b.textContent = ''; e.textContent = '';
+    if (!dias.length) return;
+    var max = Math.max.apply(null, dias.map(function (d) { return porDia[d]; })) || 1;
+    dias.forEach(function (d) {
+      var bar = document.createElement('div'); bar.className = 'barra';
+      bar.style.height = Math.max(4, Math.round(porDia[d] / max * 130)) + 'px';
+      bar.title = d + ': ' + dinero(porDia[d]);
+      b.appendChild(bar);
+      var l = document.createElement('span'); l.textContent = d.slice(8, 10); e.appendChild(l);
+    });
+  }
+
+  function csv(filas) {
+    return filas.map(function (f) { return f.map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+  }
+  $('b-csv').addEventListener('click', function () {
+    var partes = [
+      ['VENTAS POR DIA'], ['Dia', 'Ventas'], ].concat(datos.diarias).concat([[''], ['PRODUCTOS MAS VENDIDOS'], ['Producto', 'Unidades', 'Ventas']], datos.mas,
+      [[''], ['PRODUCTOS MENOS VENDIDOS'], ['Producto', 'Unidades', 'Ventas']], datos.menos,
+      [[''], ['PRODUCTOS MAS RENTABLES'], ['Producto', 'Ventas', 'Ganancia']], datos.rent,
+      [[''], ['CLIENTAS FRECUENTES'], ['Clienta', 'Pedidos', 'Compras']], datos.frec);
+    var blob = new Blob(['﻿' + csv(partes)], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'reporte-ventas-link-' + $('r-desde').value + '_a_' + $('r-hasta').value + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('b-pdf').addEventListener('click', function () { window.print(); });
+
+  document.querySelectorAll('.filtro button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      rango(b.getAttribute('data-r')); cargar();
+    });
+  });
+  $('r-desde').addEventListener('change', cargar);
+  $('r-hasta').addEventListener('change', cargar);
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) { if (!s) { location.replace('entrar.html'); return; } rango('mes'); cargar(); });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

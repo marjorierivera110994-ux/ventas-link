@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dispositivos y accesos — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 6px; }
+  .btn { min-height: 46px; padding: 0 18px; border-radius: 999px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; font-weight: 800; font-size: 15px; margin-top: 12px; width: 100%; }
+  .btn[disabled] { opacity: .5; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 15px; }
+  .fila .n { font-weight: 700; overflow-wrap: anywhere; }
+  .fila .f { font-size: 13px; color: var(--texto-2); margin-top: 2px; }
+  .chip { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: color-mix(in oklab, #22c55e 18%, white); color: var(--ok); white-space: nowrap; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .vacio { padding: 12px 0; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Dispositivos y accesos</h1>
+  <p class="nota">Estos son los celulares y computadoras que han entrado a tu cuenta. Si ves uno que no reconoces, cierra las sesiones en otros dispositivos y cambia tu contraseña.</p>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <h2 id="t-lista">Dispositivos</h2>
+    <div id="lista"><p class="vacio">Cargando…</p></div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-cerrar">
+    <h2 id="t-cerrar">Cerrar sesión en otros dispositivos</h2>
+    <p class="nota">Tu sesión en este equipo se queda abierta. Los demás celulares y computadoras tendrán que volver a entrar.</p>
+    <button type="button" class="btn" id="b-cerrar">Cerrar sesión en otros dispositivos</button>
+    <p class="aviso" id="e-acc" role="alert" hidden><span></span></p>
+    <p class="aviso ok" id="o-acc" role="status" hidden><span></span></p>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null;
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && (e.message || e.code)) || '');
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos cargar tus dispositivos. Intenta de nuevo.';
+  }
+  var fmt = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function fecha(iso) { try { return fmt.format(new Date(iso)); } catch (e) { return ''; } }
+
+  /* Mismo nombre que usa la app al entrar (app-vendedor.html), para marcar "Este equipo". */
+  function nombreDispositivo() {
+    var ua = navigator.userAgent || '';
+    var so = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone o iPad' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Otro equipo';
+    var nav = /Edg\//.test(ua) ? 'Edge' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Navegador';
+    return so + ' · ' + nav;
+  }
+
+  function pintar(filas) {
+    var ul = $('lista'); ul.textContent = '';
+    if (!filas.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todavía no hay accesos registrados. Se anotan la próxima vez que entres a tu tienda.'; ul.appendChild(v); return; }
+    var actual = nombreDispositivo();
+    filas.forEach(function (f) {
+      var row = document.createElement('div'); row.className = 'fila';
+      var txt = document.createElement('div');
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = f.dispositivo;
+      var d = document.createElement('div'); d.className = 'f'; d.textContent = 'Primera vez: ' + fecha(f.primer_acceso) + ' · Última vez: ' + fecha(f.ultimo_acceso);
+      txt.appendChild(n); txt.appendChild(d); row.appendChild(txt);
+      if (f.dispositivo === actual) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = 'Este equipo'; row.appendChild(c); }
+      ul.appendChild(row);
+    });
+  }
+
+  function cargar() {
+    cliente.from('accesos_dispositivos').select('dispositivo, primer_acceso, ultimo_acceso').order('ultimo_acceso', { ascending: false }).limit(50).then(function (r) {
+      if (r.error) { msg('e-acc', errMsg(r.error)); return; }
+      pintar(r.data || []);
+    });
+  }
+
+  $('b-cerrar').addEventListener('click', function () {
+    if (!confirm('Se cerrará tu sesión en todos los demás celulares y computadoras. Esta se queda abierta. ¿Continuar?')) return;
+    var b = $('b-cerrar'); b.disabled = true; msg('e-acc', ''); msg('o-acc', '');
+    VL.cerrarOtrasSesiones().then(function (r) {
+      b.disabled = false;
+      if (r.ok) msg('o-acc', 'Listo: se cerraron las sesiones en otros dispositivos.'); else msg('e-acc', r.mensaje || 'No pudimos cerrar las otras sesiones. Intenta de nuevo.');
+    });
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('e-acc', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      cargar();
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

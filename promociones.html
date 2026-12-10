@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Promociones — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .campo { margin-top: 10px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .campo input, .campo select { width: 100%; min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 16px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 6px; }
+  .btn { min-height: 46px; padding: 0 18px; border-radius: 999px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; font-weight: 800; font-size: 15px; margin-top: 14px; width: 100%; }
+  .btn[disabled] { opacity: .5; }
+  .prom { padding: 14px 0; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  .prom .n { font-weight: 800; font-size: 16px; overflow-wrap: anywhere; }
+  .prom .s { font-size: 14px; color: var(--texto-2); margin-top: 2px; overflow-wrap: anywhere; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 3px 8px; border-radius: 999px; margin-top: 6px; }
+  .chip.vigente { background: color-mix(in oklab, #22c55e 18%, white); color: var(--ok); }
+  .chip.programada { background: color-mix(in oklab, #86d4ff 30%, white); color: #0b4a6e; }
+  .chip.vencida, .chip.pausada { background: color-mix(in oklab, #ff7a1a 18%, white); color: var(--error); }
+  .mini { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; margin-top: 8px; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Promociones</h1>
+  <p class="nota">Crea descuentos para tus productos. El precio normal y el promocional se muestran en tu tienda, y cada venta guarda qué promoción se aplicó. Si pones un cupón, solo se aplica cuando la clienta lo escribe.</p>
+
+  <section class="tarj" aria-labelledby="t-nueva">
+    <h2 id="t-nueva">Nueva promoción</h2>
+    <form id="f-prom" novalidate>
+      <div class="campo"><label for="p-nombre">Nombre</label><input type="text" id="p-nombre" maxlength="80" placeholder="Ej.: Fin de semana"></div>
+      <div class="dos">
+        <div class="campo"><label for="p-tipo">Tipo</label>
+          <select id="p-tipo">
+            <option value="porcentaje">Descuento en %</option>
+            <option value="monto_fijo">Descuento en dólares</option>
+            <option value="precio_fijo">Precio especial</option>
+          </select></div>
+        <div class="campo"><label for="p-valor">Valor</label><input type="number" id="p-valor" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 10"></div>
+      </div>
+      <div class="dos">
+        <div class="campo"><label for="p-producto">Aplica a</label><select id="p-producto"></select></div>
+        <div class="campo"><label for="p-min">Cantidad mínima</label><input type="number" id="p-min" min="1" max="20" step="1" value="1" inputmode="numeric"></div>
+      </div>
+      <div class="dos">
+        <div class="campo"><label for="p-inicio">Desde</label><input type="date" id="p-inicio"></div>
+        <div class="campo"><label for="p-fin">Hasta (opcional)</label><input type="date" id="p-fin"></div>
+      </div>
+      <div class="campo"><label for="p-cupon">Cupón (opcional)</label><input type="text" id="p-cupon" maxlength="20" placeholder="Ej.: BIENVENIDA10"><p class="nota">Solo letras y números. La clienta lo escribe al pedir.</p></div>
+      <p class="aviso" id="e-prom" role="alert" hidden><span></span></p>
+      <p class="aviso ok" id="o-prom" role="status" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-prom">Guardar promoción</button>
+    </form>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <h2 id="t-lista">Tus promociones</h2>
+    <p class="aviso" id="e-lista" role="alert" hidden><span></span></p>
+    <div id="lista" style="margin-top:8px"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, tiendaId = null, productos = {};
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  var TIPO = { porcentaje: 'Descuento del ', monto_fijo: 'Descuento de ', precio_fijo: 'Precio especial ' };
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && (e.message || e.code)) || '');
+    if (/SIN_TIENDA|No tienes tienda/i.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/23505|duplicate key/i.test(t)) return 'Ya tienes una promoción con ese cupón. Usa otro código.';
+    if (/23514|check constraint/i.test(t)) return 'Revisa los datos: el valor, las fechas o la cantidad mínima no son válidos.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos guardar. Intenta de nuevo.';
+  }
+  function describir(p) {
+    var v = Number(p.valor);
+    var txt = p.tipo === 'porcentaje' ? v + '% de descuento' : p.tipo === 'monto_fijo' ? fmt.format(v) + ' menos por unidad' : 'A ' + fmt.format(v) + ' cada unidad';
+    var quien = p.producto_id ? (productos[p.producto_id] || 'Producto') : 'Todos los productos';
+    var extra = (p.cantidad_minima > 1 ? ' · desde ' + p.cantidad_minima + ' unidades' : '') + (p.cupon ? ' · cupón ' + p.cupon : '');
+    return txt + ' · ' + quien + extra;
+  }
+  function estado(p) {
+    if (!p.activa) return 'pausada';
+    var ahora = Date.now();
+    if (new Date(p.inicio).getTime() > ahora) return 'programada';
+    if (p.fin && new Date(p.fin).getTime() <= ahora) return 'vencida';
+    return 'vigente';
+  }
+  var ETQ = { vigente: 'VIGENTE', programada: 'PROGRAMADA', vencida: 'VENCIDA', pausada: 'PAUSADA' };
+
+  function pintar(lista) {
+    var ul = $('lista'); ul.textContent = '';
+    if (!lista.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'Todavía no tienes promociones. Crea la primera arriba.'; ul.appendChild(v); return; }
+    lista.forEach(function (p) {
+      var card = document.createElement('div'); card.className = 'prom';
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = p.nombre;
+      var s = document.createElement('div'); s.className = 's'; s.textContent = describir(p);
+      var e = estado(p);
+      var chip = document.createElement('span'); chip.className = 'chip ' + e; chip.textContent = ETQ[e];
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mini';
+      b.textContent = p.activa ? 'Pausar' : 'Activar';
+      b.addEventListener('click', function () { alternar(p, b); });
+      card.appendChild(n); card.appendChild(s); card.appendChild(chip); card.appendChild(document.createElement('br')); card.appendChild(b);
+      ul.appendChild(card);
+    });
+  }
+
+  function cargar() {
+    return cliente.from('promociones').select('id, nombre, tipo, valor, producto_id, cantidad_minima, cupon, inicio, fin, activa, created_at').order('created_at', { ascending: false }).then(function (r) {
+      if (r.error) { msg('e-lista', 'No pudimos cargar tus promociones. Revisa tu internet e intenta de nuevo.'); return; }
+      msg('e-lista', '');
+      pintar(r.data || []);
+    });
+  }
+
+  function alternar(p, b) {
+    b.disabled = true;
+    cliente.from('promociones').update({ activa: !p.activa }).eq('id', p.id).then(function (r) {
+      b.disabled = false;
+      if (r.error) { msg('e-lista', 'No pudimos cambiar la promoción. Intenta de nuevo.'); return; }
+      cargar();
+    });
+  }
+
+  function llenarProductos() {
+    return cliente.from('productos').select('id, nombre').order('nombre').then(function (r) {
+      var sel = $('p-producto'); sel.textContent = '';
+      var todos = document.createElement('option'); todos.value = ''; todos.textContent = 'Todos los productos'; sel.appendChild(todos);
+      (r.data || []).forEach(function (x) { productos[x.id] = x.nombre; var o = document.createElement('option'); o.value = x.id; o.textContent = x.nombre; sel.appendChild(o); });
+    });
+  }
+
+  $('f-prom').addEventListener('submit', function (e) {
+    e.preventDefault(); msg('e-prom', ''); msg('o-prom', '');
+    var nombre = $('p-nombre').value.trim(), tipo = $('p-tipo').value, valor = Number($('p-valor').value);
+    var min = Math.floor(Number($('p-min').value || 1)), cupon = $('p-cupon').value.trim().toUpperCase().replace(/\s+/g, '');
+    var ini = $('p-inicio').value, fin = $('p-fin').value;
+    if (!nombre) { msg('e-prom', 'Ponle un nombre a la promoción.'); return; }
+    if (!(valor > 0)) { msg('e-prom', 'El valor debe ser mayor a 0.'); return; }
+    if (tipo === 'porcentaje' && valor > 100) { msg('e-prom', 'El descuento en % no puede ser mayor a 100.'); return; }
+    if (!(min >= 1 && min <= 20)) { msg('e-prom', 'La cantidad mínima debe estar entre 1 y 20.'); return; }
+    if (cupon && !/^[A-Z0-9]{3,20}$/.test(cupon)) { msg('e-prom', 'El cupón debe tener entre 3 y 20 letras o números, sin espacios.'); return; }
+    if (ini && fin && fin < ini) { msg('e-prom', 'La fecha "hasta" debe ser igual o posterior a "desde".'); return; }
+    var b = $('b-prom'); b.disabled = true; b.textContent = 'Guardando…';
+    var fila = {
+      tienda_id: tiendaId, nombre: nombre, tipo: tipo, valor: Math.round(valor * 100) / 100,
+      producto_id: $('p-producto').value || null, cantidad_minima: min, cupon: cupon || null,
+      inicio: ini ? new Date(ini + 'T00:00:00-05:00').toISOString() : new Date().toISOString(),
+      fin: fin ? new Date(fin + 'T23:59:59-05:00').toISOString() : null, activa: true
+    };
+    cliente.from('promociones').insert(fila).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar promoción';
+      if (r.error) { msg('e-prom', errMsg(r.error)); return; }
+      msg('o-prom', 'Promoción guardada. Ya aparece en tu lista.');
+      $('f-prom').reset(); $('p-min').value = '1'; cargar();
+    });
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('e-lista', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      return VL.miTienda().then(function (t) {
+        if (!t.ok || !t.tienda) { msg('e-lista', 'Todavía no tienes una tienda creada.'); return; }
+        tiendaId = t.tienda.id;
+        return llenarProductos().then(cargar);
+      });
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

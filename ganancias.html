@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ganancias por producto — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .filtro { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filtro button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; }
+  .filtro button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .campo input { width: 100%; min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 16px; }
+  .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .cifra { background: var(--beige); border-radius: 16px; padding: 12px; }
+  .cifra .l { font-size: 13px; color: var(--texto-2); font-weight: 700; }
+  .cifra .v { font-family: var(--f-d); font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .cifra.neg .v { color: var(--error); }
+  .prod { padding: 14px 0; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  .prod .n { font-weight: 800; font-size: 16px; overflow-wrap: anywhere; }
+  .prod .s { font-size: 14px; color: var(--texto-2); margin-top: 2px; }
+  .prod .g { font-weight: 800; font-size: 16px; margin-top: 6px; }
+  .prod .g.neg { color: var(--error); }
+  .chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 3px 8px; border-radius: 999px; margin-top: 6px; background: color-mix(in oklab, #ffc83d 30%, white); color: #7a4d00; }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Ganancias por producto</h1>
+  <p class="nota">Cada producto se calcula con el costo promedio de todas sus compras registradas: lo que costó comprar en total dividido por las unidades compradas. Se cuentan solo los pedidos pagados o entregados dentro del rango de fechas.</p>
+
+  <section class="tarj" aria-labelledby="t-rango">
+    <div class="filtro" role="group" aria-label="Rango rápido">
+      <button type="button" data-r="mes" aria-pressed="true">Este mes</button>
+      <button type="button" data-r="mesant" aria-pressed="false">Mes anterior</button>
+      <button type="button" data-r="anio" aria-pressed="false">Este año</button>
+    </div>
+    <div class="dos">
+      <div class="campo"><label for="f-desde">Desde</label><input id="f-desde" type="date"></div>
+      <div class="campo"><label for="f-hasta">Hasta</label><input id="f-hasta" type="date"></div>
+    </div>
+    <p class="aviso" id="e-ganancias" role="alert" hidden><span></span></p>
+    <div class="resumen" aria-live="polite">
+      <div class="cifra"><div class="l">Ventas</div><div class="v" id="r-ventas">$0.00</div></div>
+      <div class="cifra"><div class="l">Costo de lo vendido</div><div class="v" id="r-costo">$0.00</div></div>
+      <div class="cifra" id="c-ganancia"><div class="l">Ganancia</div><div class="v" id="r-ganancia">$0.00</div></div>
+      <div class="cifra"><div class="l">Margen</div><div class="v" id="r-margen">—</div></div>
+    </div>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <h2 id="t-lista" style="font-size:18px">Por producto</h2>
+    <div id="lista" style="margin-top:8px"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null;
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+  function iso(d) { var m = ('0' + (d.getMonth() + 1)).slice(-2), dd = ('0' + d.getDate()).slice(-2); return d.getFullYear() + '-' + m + '-' + dd; }
+  function msg(m) { var a = $('e-ganancias'); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/FECHAS_INVALIDAS/.test(t)) return 'La fecha "hasta" debe ser igual o posterior a "desde".';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'Algo salió mal. Intenta de nuevo en un momento.';
+  }
+
+  function rango(tipo) {
+    var h = new Date(), d1, d2;
+    if (tipo === 'mes') { d1 = new Date(h.getFullYear(), h.getMonth(), 1); d2 = new Date(h.getFullYear(), h.getMonth() + 1, 0); }
+    if (tipo === 'mesant') { d1 = new Date(h.getFullYear(), h.getMonth() - 1, 1); d2 = new Date(h.getFullYear(), h.getMonth(), 0); }
+    if (tipo === 'anio') { d1 = new Date(h.getFullYear(), 0, 1); d2 = new Date(h.getFullYear(), 11, 31); }
+    $('f-desde').value = iso(d1); $('f-hasta').value = iso(d2);
+  }
+
+  function pintarResumen(filas) {
+    var ventas = 0, costo = 0, gan = 0;
+    filas.forEach(function (f) { ventas += Number(f.ventas) || 0; costo += Number(f.costo_vendido) || 0; gan += Number(f.ganancia) || 0; });
+    $('r-ventas').textContent = dinero(ventas);
+    $('r-costo').textContent = dinero(costo);
+    $('r-ganancia').textContent = dinero(gan);
+    $('c-ganancia').classList.toggle('neg', gan < 0);
+    $('r-margen').textContent = ventas > 0 ? (Math.round((gan / ventas) * 1000) / 10).toFixed(1).replace('.', ',') + ' %' : '—';
+  }
+
+  function pintarLista(filas) {
+    var ul = $('lista'); ul.textContent = '';
+    if (!filas.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = 'No hay ventas pagadas en este rango. Cuando se cobre un pedido aparecerá aquí.'; ul.appendChild(v); return; }
+    filas.forEach(function (f) {
+      var card = document.createElement('div'); card.className = 'prod';
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = f.nombre || 'Producto';
+      var s = document.createElement('div'); s.className = 's';
+      s.textContent = f.unidades + ' vendidas · venta ' + dinero(f.ventas) + ' · costo ' + dinero(f.costo_vendido);
+      var g = document.createElement('div'); g.className = 'g' + (Number(f.ganancia) < 0 ? ' neg' : '');
+      g.textContent = 'Ganancia: ' + dinero(f.ganancia);
+      card.appendChild(n); card.appendChild(s); card.appendChild(g);
+      if (!f.tiene_costo) {
+        var c = document.createElement('span'); c.className = 'chip'; c.textContent = 'SIN COSTO REGISTRADO';
+        var t = document.createElement('div'); t.className = 'nota'; t.textContent = 'Registra la compra de este producto en Mercadería para ver su ganancia real.';
+        card.appendChild(c); card.appendChild(t);
+      }
+      ul.appendChild(card);
+    });
+  }
+
+  function cargar() {
+    msg('');
+    var desde = $('f-desde').value, hasta = $('f-hasta').value;
+    if (!desde || !hasta) return;
+    cliente.rpc('ganancias_por_producto', { p_desde: desde, p_hasta: hasta }).then(function (r) {
+      if (r.error) { msg(errMsg(r.error)); $('lista').textContent = ''; return; }
+      var filas = r.data || [];
+      pintarResumen(filas); pintarLista(filas);
+    });
+  }
+
+  document.querySelectorAll('.filtro button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      rango(b.getAttribute('data-r')); cargar();
+    });
+  });
+  $('f-desde').addEventListener('change', cargar);
+  $('f-hasta').addEventListener('change', cargar);
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) { if (!s) { location.replace('entrar.html'); return; } rango('mes'); cargar(); });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

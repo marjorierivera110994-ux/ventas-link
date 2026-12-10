@@ -350,7 +350,7 @@
   <p id="pro-nota"></p>
   <p class="aviso" id="pro-error" role="alert" hidden></p>
   <div class="acciones">
-    <button type="button" class="btn magia" id="b-probar-pro">Probar 7 días gratis</button>
+    <button type="button" class="btn magia" id="b-probar-pro">Ver planes</button>
     <a class="btn claro" id="a-pro-planes" href="mi-plan-demo.html">Ver los planes</a>
     <button type="button" class="link" id="b-pro-no" style="justify-self:center">Ahora no</button>
   </div>
@@ -703,7 +703,7 @@
   }
   function abrirPro() {
     $('b-probar-pro').hidden = true; $('pro-error').hidden = true;
-    $('pro-nota').textContent = 'Tu prueba de 7 días ya terminó. Con el plan Ventas Link ($4.99 al mes o $59.88 al año) sigues editando tu tienda, tus fotos y tus productos.';
+    $('pro-nota').textContent = 'Tu plan venció. Con el plan Ventas Link ($10 al mes o $100 al año) sigues editando tu tienda, tus fotos y tus productos.';
     $('dlg-pro').showModal();
   }
   $('b-editar').addEventListener('click', editarFoto);
@@ -785,19 +785,8 @@
   });
   $('b-pro-no').addEventListener('click', function () { $('dlg-pro').close(); });
   $('a-pro-planes').addEventListener('click', function (e) { $('dlg-pro').close(); irPlan(e); });
-  $('b-probar-pro').addEventListener('click', function () {
-    var b = this; b.disabled = true; b.textContent = 'Activando tu prueba…';
-    VL.iniciarPrueba('pro').then(function (r) {
-      if (!r.ok) throw r;
-      return VL.miPlan();
-    }).then(function (p) {
-      b.disabled = false; b.textContent = 'Probar 7 días gratis';
-      if (p && p.ok) D.plan = p.plan;
-      $('dlg-pro').close(); pintarFoto();
-      toast('¡Listo! Tu prueba de 7 días ya empezó.');
-      editarFoto();
-    }).catch(function (e) { b.disabled = false; b.textContent = 'Probar 7 días gratis'; $('pro-error').textContent = (e && e.mensaje) || 'No pudimos activar la prueba. Inténtalo de nuevo.'; $('pro-error').hidden = false; });
-  });
+  /* Sin pruebas gratis: este botón lleva a la pantalla de planes (el pago va por Hotmart). */
+  $('b-probar-pro').addEventListener('click', function (e) { $('dlg-pro').close(); irPlan(e); });
   $('b-quitar-foto').addEventListener('click', function () { if (F.foto) { URL.revokeObjectURL(F.foto.url); F.foto = null; } F.quitarFoto = true; pintarFoto(); });
   $('in-camara').addEventListener('change', alElegirFoto); $('in-galeria').addEventListener('change', alElegirFoto);
   $('f-seccion').addEventListener('change', function () { var n = this.value === '__nueva'; $('nueva-sec').hidden = !n; if (n) $('f-nueva-sec').focus(); });

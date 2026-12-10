@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuentas por cobrar — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; font-weight: 800; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .campo { margin-top: 12px; }
+  .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .campo input, .campo select, .campo textarea { width: 100%; min-height: 50px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 14px; font-size: 16px; }
+  .campo textarea { min-height: 60px; padding: 10px 14px; }
+  .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { border-color: var(--tinta); outline: none; }
+  .btn { margin-top: 14px; width: 100%; min-height: 52px; border-radius: 999px; font-weight: 800; font-size: 16px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .filtro { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .filtro button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--beige); font-weight: 700; font-size: 14px; }
+  .filtro button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .ent { padding: 12px 0; border-bottom: 1px solid rgb(34 16 79 / .08); }
+  .ent .n { font-weight: 700; overflow-wrap: anywhere; }
+  .ent .s { font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+  .ent .cifras { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-size: 14px; }
+  .ent .cifras b { font-weight: 800; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 3px 8px; border-radius: 999px; margin-top: 6px; }
+  .chip.pagado { background: color-mix(in oklab, #22c55e 18%, white); color: var(--ok); }
+  .chip.pendiente { background: color-mix(in oklab, #ffc83d 30%, white); color: #7a4d00; }
+  .chip.abono_parcial { background: color-mix(in oklab, #86d4ff 30%, white); color: #0b4a6e; }
+  .chip.vencido { background: color-mix(in oklab, #ff7a1a 22%, white); color: var(--error); }
+  .abono { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 10px; align-items: center; }
+  .abono input, .abono select { min-height: 44px; border-radius: 12px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 10px; font-size: 16px; width: 100%; }
+  .mini { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--blanco); border: 2px solid rgb(34 16 79 / .12); font-weight: 700; font-size: 14px; }
+  .alerta { margin-top: 16px; border-radius: 16px; padding: 12px 14px; font-weight: 700; font-size: 15px; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .aviso.ok { background: color-mix(in oklab, #22c55e 16%, white); color: var(--ok); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .vacio { padding: 16px 0; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Cuentas por cobrar</h1>
+  <p class="nota">Son las ventas que la clienta todavía no pagó completo. Cada abono que recibes entra a la caja del día. La venta a crédito no cuenta como dinero recibido hasta que llegue un abono.</p>
+
+  <p class="alerta" id="alerta" role="status" hidden></p>
+
+  <section class="tarj" aria-labelledby="t-nueva">
+    <h2 id="t-nueva">Nueva venta a crédito</h2>
+    <form id="f-cxc" novalidate>
+      <div class="dos">
+        <div class="campo"><label for="in-cli">Nombre de la clienta</label><input type="text" id="in-cli" maxlength="80" autocomplete="off"></div>
+        <div class="campo"><label for="in-tel">Teléfono (opcional)</label><input type="tel" id="in-tel" maxlength="15" inputmode="tel"></div>
+      </div>
+      <div class="dos">
+        <div class="campo"><label for="in-valor">Valor total ($)</label><input type="number" id="in-valor" min="0.01" step="0.01" inputmode="decimal"></div>
+        <div class="campo"><label for="in-venta">Fecha de la venta</label><input type="date" id="in-venta"></div>
+      </div>
+      <div class="campo"><label for="in-venc">Fecha de vencimiento (opcional)</label><input type="date" id="in-venc"></div>
+      <div class="campo"><label for="in-obs">Observaciones (opcional)</label><textarea id="in-obs" maxlength="300"></textarea></div>
+      <p class="aviso" id="e-cxc" role="alert" hidden><span></span></p>
+      <p class="aviso ok" id="o-cxc" role="status" hidden><span></span></p>
+      <button type="submit" class="btn" id="b-cxc">Guardar venta a crédito</button>
+    </form>
+  </section>
+
+  <section class="tarj" aria-labelledby="t-lista">
+    <h2 id="t-lista">Cuentas</h2>
+    <div class="filtro" role="group" aria-label="Filtrar por estado">
+      <button type="button" data-f="todos" aria-pressed="true">Todas</button>
+      <button type="button" data-f="vencido" aria-pressed="false">Vencidas</button>
+      <button type="button" data-f="pendiente" aria-pressed="false">Pendientes</button>
+      <button type="button" data-f="abono_parcial" aria-pressed="false">Con abono</button>
+      <button type="button" data-f="pagado" aria-pressed="false">Pagadas</button>
+    </div>
+    <p class="aviso" id="e-lista" role="alert" hidden><span></span></p>
+    <div id="lista"><p class="vacio">Cargando…</p></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VL = window.VL, cliente = null, cuentas = [], filtro = 'todos';
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  var ETIQ = { pagado: 'PAGADA', pendiente: 'PENDIENTE', abono_parcial: 'ABONO PARCIAL', vencido: 'VENCIDA' };
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+  function msg(id, m) { var a = $(id); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function hoy() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/VALOR_INVALIDO/.test(t)) return 'El valor debe ser mayor a 0.';
+    if (/ABONO_MAYOR_AL_SALDO/.test(t)) return 'El abono es mayor a lo que debe. Escribe un valor igual o menor al saldo.';
+    if (/CUENTA_NO_ENCONTRADA/.test(t)) return 'No encontramos esa cuenta. Recarga la página.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'Algo salió mal. Intenta de nuevo en un momento.';
+  }
+  function diasHasta(f) { return Math.floor((new Date(f + 'T00:00:00').getTime() - new Date(hoy() + 'T00:00:00').getTime()) / 86400000); }
+
+  function pintarAlerta() {
+    var venc = cuentas.filter(function (c) { return c.estado === 'vencido'; }).length;
+    var pronto = cuentas.filter(function (c) { return c.estado !== 'pagado' && c.fecha_vencimiento && diasHasta(c.fecha_vencimiento) >= 0 && diasHasta(c.fecha_vencimiento) <= 3; }).length;
+    var txt = [];
+    if (venc) txt.push(venc + (venc === 1 ? ' cuenta vencida' : ' cuentas vencidas'));
+    if (pronto) txt.push(pronto + (pronto === 1 ? ' vence en 3 días o menos' : ' vencen en 3 días o menos'));
+    var a = $('alerta'); a.textContent = txt.length ? 'Atención: ' + txt.join(' · ') : ''; a.hidden = !txt.length;
+  }
+  function pintar() {
+    var ul = $('lista'); ul.textContent = '';
+    var lista = cuentas.filter(function (c) { return filtro === 'todos' || c.estado === filtro; });
+    if (!lista.length) { var v = document.createElement('p'); v.className = 'vacio'; v.textContent = cuentas.length ? 'No hay cuentas en este filtro.' : 'Todavía no tienes ventas a crédito.'; ul.appendChild(v); return; }
+    lista.forEach(function (c) {
+      var row = document.createElement('div'); row.className = 'ent';
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = c.cliente_nombre + (c.cliente_tel ? ' · ' + c.cliente_tel : '');
+      var s = document.createElement('div'); s.className = 's';
+      s.textContent = 'Venta ' + c.fecha_venta + (c.fecha_vencimiento ? ' · vence ' + c.fecha_vencimiento : '') + (c.observaciones ? ' · ' + c.observaciones : '');
+      var cif = document.createElement('div'); cif.className = 'cifras';
+      [['Total', dinero(c.valor_total)], ['Abonado', dinero(c.abonado)], ['Saldo', dinero(c.saldo)]].forEach(function (p) {
+        var sp = document.createElement('span'); sp.textContent = p[0] + ': '; var b = document.createElement('b'); b.textContent = p[1]; sp.appendChild(b); cif.appendChild(sp);
+      });
+      var chip = document.createElement('span'); chip.className = 'chip ' + c.estado; chip.textContent = ETIQ[c.estado] || c.estado;
+      row.appendChild(n); row.appendChild(s); row.appendChild(cif); row.appendChild(chip);
+      if (c.estado !== 'pagado') {
+        var ab = document.createElement('div'); ab.className = 'abono';
+        var monto = document.createElement('input'); monto.type = 'number'; monto.min = '0.01'; monto.step = '0.01'; monto.inputMode = 'decimal'; monto.max = String(c.saldo); monto.placeholder = 'Monto del abono';
+        monto.setAttribute('aria-label', 'Monto del abono de ' + c.cliente_nombre);
+        var medio = document.createElement('select'); medio.setAttribute('aria-label', 'Forma de pago del abono');
+        [['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['tarjeta', 'Tarjeta'], ['otro', 'Otro']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; medio.appendChild(op); });
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Registrar abono';
+        b.addEventListener('click', function () { abonar(c, monto, medio, b); });
+        var fila = document.createElement('div'); fila.style.display = 'grid'; fila.style.gap = '6px';
+        fila.appendChild(monto); fila.appendChild(medio);
+        ab.appendChild(fila); ab.appendChild(b); row.appendChild(ab);
+      }
+      ul.appendChild(row);
+    });
+  }
+  function cargar() {
+    return cliente.from('cuentas_cobrar_resumen').select('id, cliente_nombre, cliente_tel, fecha_venta, fecha_vencimiento, valor_total, abonado, saldo, estado, observaciones').order('fecha_venta', { ascending: false }).limit(300).then(function (r) {
+      if (r.error) { msg('e-lista', 'No pudimos cargar las cuentas. Revisa tu internet e intenta de nuevo.'); return; }
+      cuentas = r.data || []; pintarAlerta(); pintar();
+    });
+  }
+  function abonar(c, monto, medio, b) {
+    msg('e-lista', '');
+    var v = Math.round(Number(monto.value) * 100) / 100;
+    if (!(v > 0)) { msg('e-lista', 'Escribe el monto del abono.'); return; }
+    if (v > c.saldo + 0.001) { msg('e-lista', 'El abono es mayor a lo que debe (' + dinero(c.saldo) + ').'); return; }
+    b.disabled = true; b.textContent = 'Guardando…';
+    cliente.rpc('registrar_abono', { p_cuenta: c.id, p_monto: v, p_medio: medio.value }).then(function (r) {
+      if (r.error) { b.disabled = false; b.textContent = 'Registrar abono'; msg('e-lista', errMsg(r.error)); return; }
+      cargar();
+    });
+  }
+
+  document.querySelectorAll('.filtro button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filtro = b.getAttribute('data-f');
+      document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      pintar();
+    });
+  });
+
+  $('f-cxc').addEventListener('submit', function (e) {
+    e.preventDefault(); msg('e-cxc', ''); msg('o-cxc', '');
+    var nom = $('in-cli').value.trim(), valor = Number($('in-valor').value), tel = $('in-tel').value.replace(/\s+/g, '');
+    if (nom.length < 2) { msg('e-cxc', 'Escribe el nombre de la clienta.'); return; }
+    if (tel && !/^[0-9]{7,15}$/.test(tel)) { msg('e-cxc', 'El teléfono debe tener entre 7 y 15 números, o déjalo vacío.'); return; }
+    if (!(valor > 0 && valor < 10000000)) { msg('e-cxc', 'El valor debe ser mayor a 0.'); return; }
+    var venc = $('in-venc').value;
+    if (venc && venc < $('in-venta').value) { msg('e-cxc', 'La fecha de vencimiento no puede ser antes de la fecha de venta.'); return; }
+    var b = $('b-cxc'); b.disabled = true; b.textContent = 'Guardando…';
+    cliente.rpc('crear_cuenta_cobrar', { p_cliente: nom, p_tel: tel || null, p_valor: Math.round(valor * 100) / 100, p_fecha: $('in-venta').value || null, p_vencimiento: venc || null, p_observaciones: $('in-obs').value.trim() }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar venta a crédito';
+      if (r.error) { msg('e-cxc', errMsg(r.error)); return; }
+      msg('o-cxc', 'Venta a crédito guardada.');
+      $('f-cxc').reset(); $('in-venta').value = hoy();
+      cargar();
+    });
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { msg('e-lista', 'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      $('in-venta').value = hoy(); cargar();
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>

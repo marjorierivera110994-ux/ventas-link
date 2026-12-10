@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ejemplo: Caja diaria — Ventas Link</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412; --ok: #166534;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  .app { max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
+  .ejemplo { margin-top: 12px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  h2 { font-family: var(--f-d); font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 20px 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .fila { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 16px; }
+  .fila b { font-weight: 700; }
+  .fila.sub { font-size: 14px; padding: 6px 0 6px 12px; color: var(--texto-2); border-bottom: 0; }
+  .fila.total { border-bottom: 0; font-size: 20px; font-family: var(--f-d); font-weight: 800; padding-top: 14px; }
+  .lista { list-style: none; margin-top: 8px; }
+  .lista li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 15px; }
+  .btn { margin-top: 14px; width: 100%; min-height: 52px; border-radius: 999px; font-weight: 800; font-size: 16px; background: linear-gradient(160deg, #d6f1ff, #94d5fa); color: #0b2a40; opacity: .5; }
+</style>
+</head>
+<body>
+<main class="app">
+  <h1>Caja diaria</h1>
+  <p class="ejemplo">EJEMPLO: estos números son de muestra. Tu caja real aparece cuando entres con tu cuenta y tengas ventas.</p>
+  <p class="nota">Solo cuentan como dinero recibido las ventas ya <b>pagadas</b>. Las pendientes o a crédito no suman.</p>
+
+  <section class="tarj" aria-label="Resumen del día">
+    <h2>Resumen del día</h2>
+    <div style="margin-top:8px">
+      <div class="fila"><span>Capital inicial</span><b>$200.00</b></div>
+      <div class="fila"><span>Ventas cobradas</span><b>$520.00</b></div>
+      <div class="fila sub"><span>· En efectivo</span><b>$120.00</b></div>
+      <div class="fila sub"><span>· Por transferencia</span><b>$300.00</b></div>
+      <div class="fila sub"><span>· Con tarjeta</span><b>$80.00</b></div>
+      <div class="fila sub"><span>· Otro medio</span><b>$20.00</b></div>
+      <div class="fila"><span>Otros ingresos</span><b>$15.00</b></div>
+      <div class="fila"><span>Ajustes autorizados (+)</span><b>$10.00</b></div>
+      <div class="fila"><span>Compras pagadas</span><b>$180.00</b></div>
+      <div class="fila"><span>Gastos pagados</span><b>$45.00</b></div>
+      <div class="fila"><span>Otros egresos</span><b>$10.00</b></div>
+      <div class="fila"><span>Ajustes autorizados (−)</span><b>$5.00</b></div>
+      <div class="fila total"><span>Saldo final</span><b>$505.00</b></div>
+    </div>
+    <button type="button" class="btn" disabled>Guardar cierre de este día</button>
+  </section>
+
+  <section class="tarj" aria-label="Ajustes de este día">
+    <h2>Ajustes de este día</h2>
+    <ul class="lista">
+      <li><span>10:32 · Faltó un billete de $5 en el conteo · autoriza Dueña</span><b>+ $10.00</b></li>
+      <li><span>17:05 · Cambio de billete por error · autoriza Dueña</span><b>− $5.00</b></li>
+    </ul>
+    <p class="nota">Cada ajuste queda guardado y no se puede borrar ni cambiar.</p>
+  </section>
+
+  <section class="tarj" aria-label="Cierres anteriores">
+    <h2>Cierres anteriores</h2>
+    <ul class="lista">
+      <li><span>2026-12-05 · ventas $430.00</span><b>Saldo $390.00</b></li>
+      <li><span>2026-12-04 · ventas $260.00</span><b>Saldo $212.00</b></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -246,9 +246,9 @@
   (function () { var s = ''; for (var i = 0; i < 7; i++) s += '<rect y="' + (i * 2 * 20 / 13).toFixed(2) + '" width="30" height="' + (20 / 13).toFixed(2) + '" fill="#B22234"/>'; FLAGS.US += s + '<rect width="12" height="10.8" fill="#3C3B6E"/>'; })();
   function bandera(cod, alto) { return '<svg viewBox="0 0 30 20" width="' + Math.round(alto * 1.5) + '" height="' + alto + '" role="img" aria-label="Bandera de ' + PAISES[cod].n + '" style="border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.22);display:block;flex-shrink:0">' + FLAGS[cod] + '</svg>'; }
   var PLANES = {
-    unico: { n: 'Ventas Link', precio: '$4.99', pts: ['Productos y secciones sin límite', 'Editor de fotos, videoclips y etiquetas', '50 plantillas, tu logo y tu portada', 'Textos para tus redes y reporte mensual'], cta: 'Probar 7 días gratis' }
+    unico: { n: 'Ventas Link', precio: '$10', pts: ['Productos y secciones sin límite', 'Editor de fotos, videoclips y etiquetas', '50 plantillas, tu logo y tu portada', 'Textos para tus redes y reporte mensual'], cta: 'Crear mi tienda' }
   };
-  var PORQUE = { unico: 'Empiezas con 7 días gratis. Después, un solo plan con todo.' };
+  var PORQUE = { unico: 'Un solo plan con todo: $10 al mes o $100 al año.' };
   var FLUJO = ['bienvenida', 'nombre', 'vende', 'whatsapp', 'armando', 'lista', 'cuenta', 'planes', 'fin'];
   var PREGUNTAS = ['nombre', 'vende', 'whatsapp'];
 
@@ -379,13 +379,13 @@
       ['Pedidos claros por WhatsApp', 'Con productos, cantidades y total, ya armados.', '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5Z"/>'],
       ['Sin comisión por tus ventas', 'Lo que vendes es tuyo.', '<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.6 7 6.5s2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/>'],
       ['Te ayuda a cerrar ventas', 'Ofertas reales, mensajes positivos y textos listos para tus redes.', '<path d="m12 2 2.6 6.9L22 9.3l-5.4 4.6 1.8 7.1L12 17l-6.4 4 1.8-7.1L2 9.3l7.4-.4Z"/>'],
-      ['7 días gratis para empezar', 'Después, $4.99 al mes o $59.88 al año.', '<path d="M20 6 9 17l-5-5"/>']
+      ['Un solo plan para todo', 'Después, $10 al mes o $100 al año.', '<path d="M20 6 9 17l-5-5"/>']
     ];
     var ul = el('ul', { class: 'lista-v' }); items.forEach(function (x) { var li = el('li', { 'data-esc': '' }); li.innerHTML = '<span class="ic">' + icono(x[2], 20) + '</span><div><b></b><small></small></div>'; li.querySelector('b').textContent = x[0]; li.querySelector('small').textContent = x[1]; ul.appendChild(li); });
     var h = el('h1', { 'data-esc': '' }); h.innerHTML = 'Bienvenido a <em>Ventas Link</em>';
     var sub = el('p', { class: 'sub', 'data-esc': '' }); sub.innerHTML = 'Tu tienda en un enlace: <b>lista en 2 minutos</b>, con 3 preguntas rápidas.';
     var mini = el('div', { class: 'mini-tienda', 'data-esc': '', 'aria-hidden': 'true' }); mini.innerHTML = '<div class="mt-ban"><span class="mt-logo">TU</span>Tu tienda</div><div class="mt-prods"><i></i><i></i><i></i></div><span class="mt-wa">Pedido por WhatsApp</span>';
-    var invB = REF ? el('p', { class: 'invita-banner', 'data-esc': '', text: 'Te invitó ' + quienInvita() + ': sin tarjeta.' }) : null;
+    var invB = null; /* las invitaciones se quitaron: no hay banner de invitación */
     var nodo = el('section', { class: 'paso' }, [el('span', { class: 'pildora', 'data-esc': '', text: 'Demostración del recorrido de inicio' }), invB, sticker, h, sub, mini, ul, pie(cta('Empezar', function () { ir('nombre', 1); }), el('p', { class: 'nota centro', text: 'Sin tarjeta. Sin compromiso.' }))]);
     return nodo;
   }
@@ -517,16 +517,16 @@
     R.plan = R.plan_rec = 'unico';
     var nombre = nombreCorto();
     var h = el('h1'); h.innerHTML = '<em>' + escapar(nombre) + '</em> lista para vender';
-    var sub = el('p', { class: 'sub' }); sub.innerHTML = '<b>Prueba 7 días gratis.</b> Después, un solo plan para todo.';
+    var sub = el('p', { class: 'sub' }); sub.innerHTML = '<b>Un solo plan para todo.</b> Pagas en Hotmart.';
     var ben = el('ul', { class: 'beneficios' });
     ['Pedidos por WhatsApp, sin comisión', 'Tu enlace listo para compartir en redes', 'Mensajes que animan a tus clientes a comprar'].forEach(function (x) { var li = el('li'); li.innerHTML = '<span class="ck">' + CHECK + '</span>'; li.appendChild(document.createTextNode(x)); ben.appendChild(li); });
     var pl = PLANES.unico; var ul = el('ul'); pl.pts.forEach(function (x) { ul.appendChild(el('li', { text: x })); });
-    var pr = el('div', { class: 'pr' }); pr.textContent = pl.precio; pr.appendChild(el('small', { text: 'al mes' })); pr.appendChild(el('small', { text: 'o $59.88 al año' }));
+    var pr = el('div', { class: 'pr' }); pr.textContent = pl.precio; pr.appendChild(el('small', { text: 'al mes' })); pr.appendChild(el('small', { text: 'o $100 al año' }));
     var tarjeta = el('div', { class: 'plan', role: 'radio', 'aria-checked': 'true' });
     tarjeta.appendChild(el('span', { class: 'rd' })); tarjeta.appendChild(el('div', {}, [el('h3', { text: pl.n }), ul])); tarjeta.appendChild(pr);
     var btn = cta(ctaDe(), function () { ir('fin', 1); });
     var verdad = el('ul', { class: 'verdad' });
-    ['7 días gratis, una sola vez', 'Después, $4.99 al mes o $59.88 al año, en Hotmart', 'Si no pagas, tu tienda queda en solo lectura'].forEach(function (x) { var li = el('li'); li.innerHTML = CHECK; li.appendChild(document.createTextNode(x)); verdad.appendChild(li); });
+    ['Pagas para empezar', 'Después, $10 al mes o $100 al año, en Hotmart', 'Si no pagas, tu tienda queda en solo lectura'].forEach(function (x) { var li = el('li'); li.innerHTML = CHECK; li.appendChild(document.createTextNode(x)); verdad.appendChild(li); });
     var detalle = el('a', { class: 'link', href: 'vista-pagina-ventas.html#planes', target: '_blank', rel: 'noopener', text: 'Ver todo lo que incluye' });
     var nodo = el('section', { class: 'paso' }, [h, sub, ben, tarjeta, el('div', { class: 'centro' }, [detalle]), pie(btn, el('div', {}, [verdad]))]);
     return nodo;
@@ -665,7 +665,7 @@
     var sub = el('p', { class: 'sub' }); sub.innerHTML = 'Tu tienda ya está guardada en <b>Ventas Link</b>. Todo gran negocio empezó así: ahora sube tu primer producto.';
     var enPrueba = PLAN_REAL && PLAN_REAL.origen === 'prueba', hasta = '';
     if (enPrueba) { try { hasta = new Date(PLAN_REAL.vence).toLocaleDateString('es', { day: 'numeric', month: 'long' }); } catch (e) { hasta = ''; } }
-    var planTxt = el('p', { class: 'porque', text: enPrueba ? 'Tu plan: ' + 'Ventas Link' + ' · prueba gratis' + (hasta ? ' hasta el ' + hasta : '') + ', sin cobro. Después, si no pagas, tu tienda queda en solo lectura.' : 'Tu prueba de 7 días ya terminó. Activa Ventas Link para seguir editando.' });
+    var planTxt = el('p', { class: 'porque', text: 'Tu plan: Ventas Link · $10 al mes o $100 al año. Si no pagas, tu tienda queda en solo lectura.' });
     var link = el('div', { class: 'enlace' }, [el('b', { text: enlace.replace(/^https?:\/\//, '') })]);
     var lista = el('ol', { class: 'pasos-sig' }); ['Sube tu primer producto', 'Comparte tu enlace en tus redes', 'Revisa tu camino de éxito cada semana'].forEach(function (x, i) { var li = el('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span>'; li.appendChild(document.createTextNode(x)); lista.appendChild(li); });
     var ira = el('a', { class: 'btn', href: 'app-vendedor.html', style: 'text-decoration:none', text: 'Ir a mi app' });

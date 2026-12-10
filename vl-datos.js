@@ -6,19 +6,6 @@
 (function () {
   'use strict';
   var C = window.VL_CONFIG || {}, sb = null;
-  /* Enlace de invitación: ?invita=codigo se guarda en este navegador hasta que se crea la tienda. */
-  try {
-    var invita = new URLSearchParams(location.search).get('invita');
-    if (invita && /^[a-hj-np-z2-9]{8}$/i.test(invita)) localStorage.setItem('vl-invita', invita.toLowerCase());
-  } catch (e) { /* sin almacenamiento: no hay invitación que guardar */ }
-  function canjearInvitacionPendiente() {
-    var codigo = null; try { codigo = localStorage.getItem('vl-invita'); } catch (e) { codigo = null; }
-    if (!codigo) return;
-    var c = cliente(); if (!c) return;
-    c.rpc('canjear_invitacion', { p_codigo: codigo }).then(function (r) {
-      if (!r.error) { try { localStorage.removeItem('vl-invita'); } catch (e) { /* ok */ } }
-    }, function () { /* se intentará de nuevo en otra visita */ });
-  }
   var COLUMNAS = 'id, slug, nombre, descripcion, tipo, whatsapp, pais, moneda, idioma, horario, publicada, logo_path, portada_path, estilo, created_at';
 
   function cliente() {
@@ -35,6 +22,7 @@
   var MENSAJES = {
     sin_conexion: 'No hay conexión. Revisa tu internet e intenta de nuevo.',
     sin_servicio: 'No pudimos conectar con Ventas Link. Intenta de nuevo en un momento.',
+    servidor_fallo: 'Ventas Link tuvo un problema al procesar tu solicitud. Tu internet está bien: intenta de nuevo en unos minutos.',
     correo_invalido: 'Revisa tu correo: parece que está mal escrito.',
     muchos_correos: 'Estamos enviando muchos correos en este momento. Espera unos minutos e intenta de nuevo.',
     espera: 'Acabamos de enviarte un correo. Espera {s} segundos para pedir otro.',
@@ -63,7 +51,8 @@
     var cod = 'general', seg = 0, txt = String((e && (e.message || e.msg)) || ''), c = String((e && (e.code || e.error_code)) || ''), st = e && e.status;
     if (!e) cod = 'general';
     else if (MENSAJES[txt]) cod = txt;                                                   /* errores con nombre propio de la base */
-    else if (e.name === 'TypeError' || /Failed to fetch|NetworkError|Load failed|fetch/i.test(txt) && !st || e.name === 'AuthRetryableFetchError') cod = 'sin_conexion';
+    else if (e.name === 'TypeError' || (/Failed to fetch|NetworkError|Load failed|fetch/i.test(txt) && !st)) cod = 'sin_conexion';
+    else if (e.name === 'AuthRetryableFetchError' || (st >= 500 && st < 600)) cod = 'servidor_fallo';
     else if (c === 'email_address_not_authorized') cod = 'correo_no_habilitado';
     else if (/only request this after (\d+) seconds/i.test(txt)) { cod = 'espera'; seg = parseInt(RegExp.$1, 10) || 60; }
     else if (c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' || st === 429) cod = 'muchos_correos';
@@ -152,8 +141,6 @@
     return intentar(0).then(function (res) {
       /* Aceptación de Términos + Privacidad (la casilla que la vendedora marcó): queda registrada con su versión. */
       return (d.legal ? aceptarLegal(d.legal, 'recorrido') : Promise.resolve()).then(function () {
-        /* Programa de invitados: si llegó con un enlace de invitación, se canjea una sola vez (el servidor decide). */
-        if (res.nueva) canjearInvitacionPendiente();
         return res;
       });
     }).then(function (res) {
@@ -183,6 +170,54 @@
   /* Dirección pública de una foto guardada (el catálogo es público por enlace). */
   function fotoUrl(path) { return path ? C.url + '/storage/v1/object/public/media/' + String(path).split('/').map(encodeURIComponent).join('/') : ''; }
 
+  /* ---------- Cuenta con contraseña ---------- */
+  function claveValida(clave) { return String(clave || '').length >= 8; }
+  var MSJ_CLAVE_CORTA = 'La contraseña debe tener al menos 8 caracteres.';
+  /* Entrar con correo y contraseña. Un correo o clave mal escritos dan el mismo mensaje (no revela si el correo existe). */
+  function entrarConClave(correo, clave) {
+    var c = cliente(); if (!c) return sinCliente();
+    if (!correoValido(correo)) return Promise.resolve(fallo({ code: 'email_address_invalid' }));
+    return c.auth.signInWithPassword({ email: String(correo).trim().toLowerCase(), password: String(clave || '') })
+      .then(function (r) {
+        if (!r.error) return { ok: true };
+        if (r.error.code === 'email_not_confirmed') return { ok: false, codigo: 'sin_confirmar', mensaje: 'Confirma tu correo primero: abre el mensaje que te enviamos y toca el enlace.' };
+        if (r.error.code === 'invalid_credentials' || /invalid login/i.test(String(r.error.message || ''))) return { ok: false, codigo: 'clave_mala', mensaje: 'Correo o contraseña incorrectos. Revisa y vuelve a intentar.' };
+        return fallo(r.error);
+      }).catch(fallo);
+  }
+  /* Crear cuenta con contraseña. Guarda el nombre de la dueña y el de su tienda en la cuenta (se usan al crear la tienda). */
+  function crearCuentaConClave(d) {
+    var c = cliente(); if (!c) return sinCliente();
+    var correo = String((d && d.correo) || '').trim().toLowerCase();
+    if (!correoValido(correo)) return Promise.resolve(fallo({ code: 'email_address_invalid' }));
+    if (!claveValida(d.clave)) return Promise.resolve({ ok: false, codigo: 'clave_corta', mensaje: MSJ_CLAVE_CORTA });
+    return c.auth.signUp({ email: correo, password: String(d.clave), options: { emailRedirectTo: origen() + '/entrar.html', data: { nombre_duena: String(d.nombre || '').slice(0, 60), nombre_tienda: String(d.tienda || '').slice(0, 60) } } })
+      .then(function (r) {
+        if (r.error) return fallo(r.error);
+        var u = r.data && r.data.user;
+        if (u && Array.isArray(u.identities) && u.identities.length === 0) return { ok: false, codigo: 'ya_existe', mensaje: 'Ese correo ya tiene una cuenta. Entra con tu contraseña o pide recuperarla.' };
+        return { ok: true, sesion: (r.data && r.data.session) || null, confirmar: !(r.data && r.data.session) };
+      }).catch(fallo);
+  }
+  /* Pide el correo para recuperar la contraseña. La respuesta es la misma exista o no la cuenta. */
+  function pedirRecuperacion(correo) {
+    var c = cliente(); if (!c) return sinCliente();
+    if (!correoValido(correo)) return Promise.resolve(fallo({ code: 'email_address_invalid' }));
+    return c.auth.resetPasswordForEmail(String(correo).trim().toLowerCase(), { redirectTo: origen() + '/entrar.html?recuperar=1' })
+      .then(function (r) { return r.error ? fallo(r.error) : { ok: true }; }).catch(fallo);
+  }
+  /* Pone la contraseña nueva (después de abrir el enlace de recuperación). */
+  function cambiarClave(clave) {
+    var c = cliente(); if (!c) return sinCliente();
+    if (!claveValida(clave)) return Promise.resolve({ ok: false, codigo: 'clave_corta', mensaje: MSJ_CLAVE_CORTA });
+    return c.auth.updateUser({ password: String(clave) }).then(function (r) { return r.error ? fallo(r.error) : { ok: true }; }).catch(fallo);
+  }
+  /* Cierra la sesión en los OTROS dispositivos (este se queda abierto). */
+  function cerrarOtrasSesiones() {
+    var c = cliente(); if (!c) return sinCliente();
+    return c.auth.signOut({ scope: 'others' }).then(function (r) { return r.error ? fallo(r.error) : { ok: true }; }).catch(fallo);
+  }
+
   /* ---------- Plan ---------- */
   /* ¿Esta cuenta es la dueña? (lo decide la base; se usa solo para llevarla a su panel) */
   function esAdmin() { var c = cliente(); if (!c) return Promise.resolve(false); return c.rpc('soy_admin').then(function (r) { return !r.error && r.data === true; }).catch(function () { return false; }); }
@@ -195,6 +230,7 @@
   }
 
   window.VL = { conCodigo: C.correoConCodigo === true, listo: !!(window.supabase && C.url && C.llave) && location.protocol !== 'file:', cliente: cliente, sesion: sesion, alCambiar: alCambiar, enviarCodigo: enviarCodigo, verificarCodigo: verificarCodigo,
+    entrarConClave: entrarConClave, crearCuentaConClave: crearCuentaConClave, pedirRecuperacion: pedirRecuperacion, cambiarClave: cambiarClave, cerrarOtrasSesiones: cerrarOtrasSesiones,
     conGoogle: conGoogle, metodos: metodos, salir: salir, errorDeEnlace: errorDeEnlace, correoValido: correoValido, miTienda: miTienda, crearTienda: crearTienda, slugDe: slugDe, enlaceTienda: enlaceTienda, fotoUrl: fotoUrl,
     miPlan: miPlan, esAdmin: esAdmin, irSinTienda: irSinTienda, iniciarPrueba: iniciarPrueba, aceptarLegal: aceptarLegal, borrarCuenta: borrarCuenta, _fallo: fallo };
 })();

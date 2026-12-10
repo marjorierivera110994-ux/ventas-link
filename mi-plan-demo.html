@@ -116,8 +116,8 @@
 
   <p class="nota" id="nota"></p>
   <button type="button" class="btn" id="subir">Ver cómo activar mi plan</button>
-  <a class="btn claro" href="https://pay.hotmart.com/Q108685863Q?off=pp89sn7g" target="_blank" rel="noopener">Pagar mensual: $4.99 al mes</a>
-  <a class="btn claro" href="https://pay.hotmart.com/Q108685863Q?off=n06wlzaw" target="_blank" rel="noopener">Pagar anual: $59.88 al año</a>
+  <a class="btn claro" href="https://pay.hotmart.com/Q108685863Q?off=pp89sn7g" target="_blank" rel="noopener">Pagar mensual: $10 al mes</a>
+  <a class="btn claro" href="https://pay.hotmart.com/Q108685863Q?off=n06wlzaw" target="_blank" rel="noopener">Pagar anual: $100 al año</a>
   <button type="button" class="btn claro" id="recordar">Avísame 2 días antes</button>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -166,9 +166,9 @@
       mapa.appendChild(nodo(pasoAviso ? 'hecho' : '', pasoAviso ? '✓' : '·', 'Te avisamos', fecha(aviso), 'Un recordatorio 2 días antes, para que decidas con calma.'));
       mapa.appendChild(nodo('aqui', String(s.dia), 'Estás aquí', fecha(hoy), quedan + (quedan === 1 ? ' día' : ' días') + ' para el cambio.', 'HOY'));
       mapa.appendChild(nodo('', '→', 'Termina la prueba', fecha(fin), 'Tu tienda queda en solo lectura. Tus productos no se borran.'));
-      mapa.appendChild(nodo('fin', '↑', 'Pagar tu plan', null, 'Ventas Link: $4.99 al mes o $59.88 al año. Así sigues creando y editando.'));
+      mapa.appendChild(nodo('fin', '↑', 'Pagar tu plan', null, 'Ventas Link: $10 al mes o $100 al año. Así sigues creando y editando.'));
       $('h-cambia').textContent = 'El ' + fecha(fin).toLowerCase() + ' cambia esto';
-      $('nota').textContent = 'No se cobra nada por sorpresa. Para seguir creando y editando, pagas en Hotmart: $4.99 al mes o $59.88 al año.';
+      $('nota').textContent = 'No se cobra nada por sorpresa. Para seguir creando y editando, pagas en Hotmart: $10 al mes o $100 al año.';
       $('recordar').hidden = false;
     } else {
       hero.appendChild(el('small', { text: 'Tu plan actual' }));

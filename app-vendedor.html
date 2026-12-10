@@ -191,13 +191,13 @@
   .tarj.oscura { padding-bottom: 78px; }
   .tarj.oscura .stk { width: 88px !important; height: 59px !important; right: 10px !important; bottom: 8px !important; }
   /* Frase con fondo profesional que se puede compartir (marca: arte1) */
-  .tarj.oscura { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 228px; padding-bottom: 14px; }
+  .tarj.oscura { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 0; padding-bottom: 10px; }
   .arte-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; border-radius: inherit; }
   .tarj.oscura > small, .tarj.oscura > p, .arte-acc { position: relative; z-index: 1; }
   .tarj.oscura > small { letter-spacing: .08em; text-transform: uppercase; font-size: 11.5px; }
-  .tarj.oscura > p { font-family: var(--f-d); font-size: 21px; font-weight: 800; line-height: 1.22; margin-top: 8px; text-wrap: balance; }
+  .tarj.oscura > p { font-family: var(--f-d); font-size: 16px; font-weight: 800; line-height: 1.25; margin-top: 4px; text-wrap: balance; }
   .tarj.oscura .stk { z-index: 1; }
-  .arte-acc { margin-top: auto; padding-top: 14px; display: flex; gap: 8px; align-items: flex-end; min-height: 62px; max-width: calc(100% - 92px); }
+  .arte-acc { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; align-items: flex-end; min-height: 44px; max-width: calc(100% - 92px); }
   .arte-btn { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; color: #14202b; background: rgb(255 255 255 / .94);
               box-shadow: 0 3px 0 rgb(255 255 255 / .9) inset, 0 -3px 0 rgb(0 0 0 / .08) inset, 0 5px 0 rgb(0 0 0 / .22), 0 12px 16px -8px rgb(0 0 0 / .45); transition: transform .1s ease, box-shadow .1s ease; }
   .arte-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 rgb(255 255 255 / .9) inset, 0 1px 0 rgb(0 0 0 / .22); }
@@ -294,7 +294,7 @@
 <header class="cab"><div class="cab-in">
   <img src="logo/ventas-link-horizontal.svg" alt="Ventas Link" width="141" height="36">
   <div class="iconos">
-    <button type="button" class="ic-btn" id="campana" aria-label="Avisos: tienes 3 pedidos nuevos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 0 0 4 0"/></svg><span class="punto"></span></button>
+    <button type="button" class="ic-btn" id="campana" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 0 0 4 0"/></svg><span class="punto"></span></button>
     <button type="button" class="ic-btn avatar" id="perfil" aria-label="Mi perfil">BL</button>
   </div>
 </div></header>
@@ -316,6 +316,7 @@
       <button type="button" class="ver-camino" data-ir="camino">Ver mi camino al éxito<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </section>
 
+    <div class="banner marca" id="banner-plan" role="status" hidden><div><b id="plan-t"></b><span id="plan-s"></span></div></div>
     <button type="button" class="banner marca" id="banner-avisos" hidden><div><b>Entérate al instante de cada pedido</b><span>Activa los avisos en tu celular</span></div><svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 
     <div class="stats">
@@ -369,9 +370,11 @@
   <button type="button" class="cuenta-btn" id="cuenta-ver" hidden>Ver mi tienda</button>
   <button type="button" class="cuenta-btn" id="cuenta-entrar" hidden>Entrar a mi tienda</button>
   <button type="button" class="cuenta-btn claro" id="cuenta-avisos">Notificaciones</button>
-  <button type="button" class="cuenta-btn claro" id="cuenta-plan">Mi plan y prueba gratis</button>
+  <button type="button" class="cuenta-btn claro" id="cuenta-plan">Mi plan</button>
   <button type="button" class="cuenta-btn claro" id="cuenta-pers">Personalizar mi tienda</button>
-  <button type="button" class="cuenta-btn claro" id="cuenta-reporte">Reporte mensual</button><button type="button" class="cuenta-btn claro" id="cuenta-ayuda">Ayuda y soporte</button><button type="button" class="cuenta-btn claro" id="cuenta-cancelar">Cancelar o reembolsos</button>  <button type="button" class="cuenta-btn salir" id="cuenta-salir" hidden>Cerrar sesión</button>
+  <button type="button" class="cuenta-btn claro" onclick="location.href='caja.html'">Caja diaria</button><button type="button" class="cuenta-btn claro" onclick="location.href='inventario.html'">Inventario</button><button type="button" class="cuenta-btn claro" onclick="location.href='clientes.html'">Clientes</button><button type="button" class="cuenta-btn claro" onclick="location.href='cierres.html'">Cierres mensual y anual</button><button type="button" class="cuenta-btn claro" onclick="location.href='mercaderia.html'">Mercadería y compras</button><button type="button" class="cuenta-btn claro" onclick="location.href='gastos.html'">Gastos</button><button type="button" class="cuenta-btn claro" onclick="location.href='cuentas.html'">Cuentas por cobrar</button><button type="button" class="cuenta-btn claro" onclick="location.href='entregas.html'">Entregas</button><button type="button" class="cuenta-btn claro" onclick="location.href='ganancias.html'">Ganancias por producto</button><button type="button" class="cuenta-btn claro" onclick="location.href='promociones.html'">Promociones</button><button type="button" class="cuenta-btn claro" onclick="location.href='proveedores.html'">Proveedores</button><button type="button" class="cuenta-btn claro" onclick="location.href='notificaciones.html'">Avisos</button><button type="button" class="cuenta-btn claro" onclick="location.href='reportes.html'">Reportes</button><button type="button" class="cuenta-btn claro" onclick="location.href='codigos.html'">Códigos de barras</button><button type="button" class="cuenta-btn claro" onclick="location.href='configuracion.html'">Configuración</button><button type="button" class="cuenta-btn claro" onclick="location.href='actividad.html'">Actividad</button><button type="button" class="cuenta-btn claro" onclick="location.href='accesos.html'">Dispositivos y accesos</button>
+  <button type="button" class="cuenta-btn claro" id="cuenta-reporte">Reporte mensual</button><button type="button" class="cuenta-btn claro" id="cuenta-ayuda">Ayuda y soporte</button><button type="button" class="cuenta-btn claro" id="cuenta-cancelar">Cancelar o reembolsos</button>  <button type="button" class="cuenta-btn claro" id="cuenta-otras" hidden>Cerrar sesión en otros celulares</button>
+  <button type="button" class="cuenta-btn salir" id="cuenta-salir" hidden>Cerrar sesión</button>
   <button type="button" class="cuenta-btn claro" id="cuenta-cerrar">Cerrar</button>
   <nav class="cuenta-legal" aria-label="Documentos legales"><a href="terminos.html">Términos</a><a href="privacidad.html">Privacidad</a><a href="reembolsos.html">Planes y reembolsos</a></nav>
   <button type="button" class="cuenta-borrar" id="cuenta-borrar" hidden>Eliminar mi cuenta</button>
@@ -391,6 +394,13 @@
   </div>
 </section>
 
+<div id="bloqueo-pago" hidden role="alertdialog" aria-modal="true" aria-labelledby="bloqueo-t" style="position:fixed;inset:0;z-index:9999;background:#f4ecdb;display:flex;align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:420px;background:#fff;border-radius:20px;padding:24px;text-align:center;box-shadow:0 8px 24px -14px rgb(50 24 90 / .4);">
+    <h2 id="bloqueo-t" style="font-family:'Bricolage Grotesque',monospace;font-size:20px;line-height:1.25;color:#22104f;">Para continuar usando tu tienda Ventas Link, debes realizar tu pago</h2>
+    <p style="margin-top:12px;font-size:15px;color:#5c5470;">Tus productos, pedidos y datos siguen guardados. Al pagar, todo vuelve a estar disponible.</p>
+    <a id="bloqueo-pagar" href="#" hidden style="display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;margin-top:16px;border-radius:999px;background:linear-gradient(160deg,#d6f1ff,#94d5fa);color:#0b2a40;font-weight:800;text-decoration:none;">Realizar mi pago</a>
+  </div>
+</div>
 <script src="frases-arte.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="vl-config.js"></script>
@@ -485,6 +495,7 @@
   $('cuenta-reporte').addEventListener('click', function () { cerrarCuenta(); abrirHoja('reporte-mensual.html', 'Reporte mensual'); });
   $('cuenta-ayuda').addEventListener('click', function () { cerrarCuenta(); window.location.href = 'mailto:marjorierivera110994@gmail.com?subject=Ayuda%20con%20Ventas%20Link'; });
   $('cuenta-cancelar').addEventListener('click', function () { cerrarCuenta(); abrirHoja('reembolsos.html', 'Cancelar o reembolsos'); });  $('cuenta-entrar').addEventListener('click', function () { location.href = 'entrar.html'; });
+  $('cuenta-otras').addEventListener('click', function () { var b = this; if (!confirm('Se cerrará tu sesión en todos los demás celulares y computadoras. Esta se queda abierta. ¿Continuar?')) return; b.disabled = true; VL.cerrarOtrasSesiones().then(function (r) { b.disabled = false; b.textContent = r.ok ? 'Listo: sesiones cerradas en otros dispositivos' : r.mensaje; }); });
   $('cuenta-salir').addEventListener('click', function () { var b = this; b.disabled = true; b.textContent = 'Cerrando sesión…'; VL.salir().then(function () { location.replace('entrar.html'); }); });
   function ponerTienda(t, correo) {
     var ini = iniciales(t.nombre); MARCA = t.nombre;
@@ -506,7 +517,7 @@
         fp.src = 'productos.html#nuevo'; ir('productos');
       }, true);
     }
-    $('cuenta-salir').hidden = false; $('cuenta-entrar').hidden = true; $('cuenta-borrar').hidden = false;
+    $('cuenta-salir').hidden = false; $('cuenta-otras').hidden = false; $('cuenta-entrar').hidden = true; $('cuenta-borrar').hidden = false;
     var d = document.querySelector('.inicio .demo'); if (d) d.hidden = true;
     document.title = t.nombre + ' — Ventas Link';
     /* marca: camino1 — con sesión: pedidos reales, "Mi camino al éxito" real, inicio con números reales y avisos */
@@ -556,7 +567,63 @@
       stat('st-top', top || 'Aún sin pedidos', '');
       consejosReales(c, nuevos.length, top);
       revisarBannerAvisos(c);
+      contarAvisos();
+      registrarDispositivo();
+      revisarPlan();
     }).catch(function () { /* sin conexión: se queda lo que había */ });
+  }
+  /* Plan y pagos. Enlace de pago de Hotmart: se pone aquí cuando esté configurado. Mientras esté vacío, el botón no aparece. */
+  var PAGO_URL = '';
+  /* Aviso de prueba o de vencimiento, y bloqueo cuando el plan terminó sin pagar. Las reglas viven en la base (mi_plan). */
+  function revisarPlan() {
+    if (!VL || !VL.miPlan) return;
+    /* La administradora de la plataforma no se bloquea: así puede revisar toda la app. */
+    VL.esAdmin().then(function (adm) { return adm ? null : VL.miPlan(); }).then(function (r) {
+      if (!r || !r.ok || !r.plan) return;
+      var p = r.plan, bloq = $('bloqueo-pago'), ban = $('banner-plan');
+      var vence = p.vence ? new Date(p.vence) : null;
+      var dias = vence ? Math.max(0, Math.ceil((vence - Date.now()) / 86400000)) : 0;
+      var fecha = vence ? vence.toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil', day: 'numeric', month: 'long' }) : '';
+      /* Sin pruebas gratis: si no hay un pago vigente, la tienda queda bloqueada con el mensaje de pago. */
+      if (p.origen === 'vencido') {
+        bloq.hidden = false; ban.hidden = true;
+        var a = $('bloqueo-pagar'); if (PAGO_URL) { a.href = PAGO_URL; a.hidden = false; }
+        return;
+      }
+      bloq.hidden = true;
+      if (p.origen === 'pagado' && dias <= 5) {
+        ban.hidden = false;
+        $('plan-t').textContent = 'Tu plan vence el ' + fecha;
+        $('plan-s').textContent = 'Renuévalo para no perder el acceso a tu tienda.';
+      } else {
+        ban.hidden = true;
+      }
+    }).catch(function () { /* sin conexión: no se muestra aviso */ });
+  }
+  /* Anota este dispositivo en la lista de accesos (sección 30). Es una etiqueta general, p. ej. "Android · Chrome". */
+  function nombreDispositivo() {
+    var ua = navigator.userAgent || '';
+    var so = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone o iPad' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Otro equipo';
+    var nav = /Edg\//.test(ua) ? 'Edge' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Navegador';
+    return so + ' · ' + nav;
+  }
+  function registrarDispositivo() {
+    if (!VL || !VL.listo) return;
+    VL.cliente().rpc('registrar_acceso', { p_dispositivo: nombreDispositivo() }).then(function () { /* si falla, no se muestra nada */ }).catch(function () { /* sin conexión: se intenta en la próxima entrada */ });
+  }
+  /* Cuenta los pendientes reales (misma fuente que la pantalla de Avisos) y los muestra en la campana y en Mi cuenta. */
+  function contarAvisos() {
+    if (!VL || !VL.listo) return;
+    VL.cliente().rpc('notificaciones').then(function (r) {
+      if (r.error) return;
+      var total = (r.data || []).reduce(function (s, f) { return s + (f.cantidad || 0); }, 0);
+      var camp = $('campana');
+      if (camp) {
+        camp.setAttribute('aria-label', total ? 'Avisos: tienes ' + total + ' pendiente' + (total === 1 ? '' : 's') : 'Avisos: al día');
+        var p = camp.querySelector('.punto'); if (p) p.style.display = total ? '' : 'none';
+      }
+      var ca = $('cuenta-avisos'); if (ca) ca.textContent = total ? 'Notificaciones (' + total + ' pendientes)' : 'Notificaciones';
+    }).catch(function () { /* sin conexión: no se muestra conteo */ });
   }
   function consejosReales(c, pendientes, top) {
     var lista = $('consejos'); if (!lista || !c) return;

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cierres mensual y anual — Ventas Link</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="logo/ventas-link-icono.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #22104f; --beige: #f4ecdb; --blanco: #fff; --texto-2: #5c5470; --error: #9a3412;
+          --f-d: 'Bricolage Grotesque', monospace; --f-b: 'Instrument Sans', monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: var(--f-b); color: var(--tinta); background: var(--beige); min-height: 100dvh; line-height: 1.45; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  h1 { font-family: var(--f-d); font-size: 28px; letter-spacing: -.02em; margin-top: 16px; }
+  .app { max-width: 620px; margin: 0 auto; padding: 16px 16px 40px; }
+  .tope a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .pestanas { display: flex; gap: 8px; margin-top: 16px; }
+  .pestanas button { min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--blanco); font-weight: 700; }
+  .pestanas button[aria-selected="true"] { background: var(--tinta); color: var(--blanco); }
+  .tarj { margin-top: 16px; background: var(--blanco); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px -14px rgb(50 24 90 / .4); }
+  .barra { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .barra label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .barra select, .barra input { min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in oklab, var(--beige) 60%, white); padding: 0 12px; font-size: 16px; }
+  .fila { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(34 16 79 / .08); font-size: 15px; }
+  .fila b { font-weight: 700; } .fila.total { border-bottom: 0; font-family: var(--f-d); font-size: 20px; font-weight: 800; padding-top: 14px; }
+  .tabla-wrap { overflow-x: auto; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid rgb(34 16 79 / .08); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; color: var(--texto-2); }
+  .aviso { margin-top: 10px; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: color-mix(in oklab, #ff7a1a 16%, white); color: var(--error); }
+  .nota { font-size: 13px; color: var(--texto-2); margin-top: 8px; }
+  @media print { .tope, .pestanas, .no-imprimir { display: none !important; } body { background: #fff; } .tarj { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="tope"><a href="app-vendedor.html">← Mi tienda</a></header>
+  <h1>Cierres</h1>
+  <p class="nota">Todo sale de tus pedidos y de la caja diaria. No hay que escribir nada otra vez. Las ventas cuentan como cobradas solo cuando el pedido está pagado.</p>
+
+  <div class="pestanas" role="tablist">
+    <button type="button" role="tab" id="t-mes" aria-selected="true" aria-controls="sec-mes">Cierre mensual</button>
+    <button type="button" role="tab" id="t-anio" aria-selected="false" aria-controls="sec-anio">Cierre anual</button>
+  </div>
+
+  <p class="aviso" id="e-gen" role="alert" hidden><span></span></p>
+
+  <section class="tarj" id="sec-mes" role="tabpanel" aria-labelledby="t-mes">
+    <div class="barra">
+      <div><label for="in-mes">Mes</label>
+        <select id="in-mes">
+          <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option>
+          <option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option>
+          <option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select></div>
+      <div><label for="in-anio-mes">Año</label><input type="number" id="in-anio-mes" min="2020" max="2100" inputmode="numeric"></div>
+      <button type="button" class="no-imprimir" id="b-imp-mes" style="min-height:46px;padding:0 14px;border-radius:999px;background:#fff;font-weight:700">Imprimir</button>
+      <button type="button" class="no-imprimir" id="b-csv-mes" style="min-height:46px;padding:0 14px;border-radius:999px;background:#fff;font-weight:700">Descargar Excel</button>
+    </div>
+    <div id="mes-datos" style="margin-top:12px"></div>
+  </section>
+
+  <section class="tarj" id="sec-anio" role="tabpanel" aria-labelledby="t-anio" hidden>
+    <div class="barra">
+      <div><label for="in-anio">Año</label><input type="number" id="in-anio" min="2020" max="2100" inputmode="numeric"></div>
+      <button type="button" class="no-imprimir" id="b-imp-anio" style="min-height:46px;padding:0 14px;border-radius:999px;background:#fff;font-weight:700">Imprimir</button>
+      <button type="button" class="no-imprimir" id="b-csv-anio" style="min-height:46px;padding:0 14px;border-radius:999px;background:#fff;font-weight:700">Descargar Excel</button>
+    </div>
+    <div id="anio-datos" style="margin-top:12px"></div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="vl-config.js"></script>
+<script src="vl-datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ultimoMes = null, ultimoAnio = null;
+  /* Excel (CSV): mismas cifras que se ven en pantalla, sin formato, para poder sumar. */
+  function csvTexto(filas) { return filas.map(function (f) { return f.map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n'); }
+  function descargarCsv(nombre, filas) {
+    var blob = new Blob(['﻿' + csvTexto(filas)], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function n2(x) { return (Number(x) || 0).toFixed(2); }
+  var VL = window.VL, cliente = null;
+  var fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+  var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  function dinero(n) { return fmt.format(Number(n) || 0); }
+  function aviso(m) { var a = $('e-gen'); a.querySelector('span').textContent = m || ''; a.hidden = !m; }
+  function errMsg(e) {
+    var t = String((e && e.message) || '');
+    if (/SIN_TIENDA/.test(t)) return 'Todavía no tienes una tienda creada.';
+    if (/FECHA_INVALIDA/.test(t)) return 'Revisa el año: debe estar entre 2020 y 2100.';
+    if (/Failed to fetch|NetworkError/i.test(t)) return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+    return 'No pudimos calcular el cierre. Intenta de nuevo en un momento.';
+  }
+  function fila(texto, valor, clase) {
+    var d = document.createElement('div'); d.className = 'fila' + (clase ? ' ' + clase : '');
+    var a = document.createElement('span'); a.textContent = texto;
+    var b = document.createElement('b'); b.textContent = valor;
+    d.appendChild(a); d.appendChild(b); return d;
+  }
+  function anioValido(v) { var n = Number(v); return Number.isInteger(n) && n >= 2020 && n <= 2100 ? n : null; }
+
+  function pintarMes(m) {
+    var box = $('mes-datos'); box.textContent = '';
+    box.appendChild(fila('Saldo inicial del mes', dinero(m.saldo_inicial)));
+    box.appendChild(fila('Total de ventas (pedidos del mes)', dinero(m.total_ventas)));
+    box.appendChild(fila('Ventas cobradas', dinero(m.ventas_cobradas)));
+    box.appendChild(fila('Total de compras pagadas', dinero(m.total_compras)));
+    box.appendChild(fila('Total de gastos pagados', dinero(m.total_gastos)));
+    box.appendChild(fila('Ingresos adicionales', dinero(m.ingresos_adicionales)));
+    box.appendChild(fila('Egresos adicionales', dinero(m.egresos_adicionales)));
+    box.appendChild(fila('Cuentas pendientes (por cobrar)', dinero(m.cuentas_pendientes)));
+    box.appendChild(fila('Días con cierre diario', String(m.dias_registrados)));
+    box.appendChild(fila('Saldo final', dinero(m.saldo_final), 'total'));
+  }
+  function cargarMes() {
+    var anio = anioValido($('in-anio-mes').value), mes = Number($('in-mes').value);
+    if (!anio) { aviso('Revisa el año: debe estar entre 2020 y 2100.'); return; }
+    aviso('');
+    cliente.rpc('calcular_cierre_mensual', { p_anio: anio, p_mes: mes }).then(function (r) {
+      if (r.error) throw r.error;
+      ultimoMes = { d: r.data, anio: anio, mes: mes };
+      pintarMes(r.data);
+    }).catch(function (e) { aviso(errMsg(e)); });
+  }
+
+  function pintarAnio(a) {
+    var box = $('anio-datos'); box.textContent = '';
+    box.appendChild(fila('Saldo inicial del año', dinero(a.saldo_inicial)));
+    box.appendChild(fila('Ventas del año (pedidos)', dinero(a.total_ventas)));
+    box.appendChild(fila('Ventas cobradas', dinero(a.ventas_cobradas)));
+    box.appendChild(fila('Compras del año', dinero(a.total_compras)));
+    box.appendChild(fila('Gastos del año', dinero(a.total_gastos)));
+    box.appendChild(fila('Total de ingresos', dinero(a.total_ingresos)));
+    box.appendChild(fila('Total de egresos', dinero(a.total_egresos)));
+    box.appendChild(fila('Cuentas pendientes', dinero(a.cuentas_pendientes)));
+    box.appendChild(fila('Utilidad estimada', dinero(a.utilidad_estimada)));
+    box.appendChild(fila('Saldo final del año', dinero(a.saldo_final), 'total'));
+
+    var wrap = document.createElement('div'); wrap.className = 'tabla-wrap';
+    var t = document.createElement('table');
+    var cab = document.createElement('tr');
+    ['Mes', 'Cobrado', 'Compras', 'Gastos', 'Saldo final'].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; cab.appendChild(th); });
+    var thead = document.createElement('thead'); thead.appendChild(cab); t.appendChild(thead);
+    var tb = document.createElement('tbody');
+    (a.meses || []).forEach(function (m) {
+      var tr = document.createElement('tr');
+      [MESES[m.mes - 1], dinero(m.ventas_cobradas), dinero(m.total_compras), dinero(m.total_gastos), dinero(m.saldo_final)].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+  }
+  function cargarAnio() {
+    var anio = anioValido($('in-anio').value);
+    if (!anio) { aviso('Revisa el año: debe estar entre 2020 y 2100.'); return; }
+    aviso('');
+    cliente.rpc('calcular_cierre_anual', { p_anio: anio }).then(function (r) {
+      if (r.error) throw r.error;
+      ultimoAnio = { d: r.data, anio: anio };
+      pintarAnio(r.data);
+    }).catch(function (e) { aviso(errMsg(e)); });
+  }
+
+  function pestana(cual) {
+    var mes = cual === 'mes';
+    $('t-mes').setAttribute('aria-selected', String(mes)); $('t-anio').setAttribute('aria-selected', String(!mes));
+    $('sec-mes').hidden = !mes; $('sec-anio').hidden = mes; aviso('');
+    if (mes) cargarMes(); else cargarAnio();
+  }
+  $('t-mes').addEventListener('click', function () { pestana('mes'); });
+  $('t-anio').addEventListener('click', function () { pestana('anio'); });
+  $('in-mes').addEventListener('change', cargarMes);
+  $('in-anio-mes').addEventListener('change', cargarMes);
+  $('in-anio').addEventListener('change', cargarAnio);
+  $('b-imp-mes').addEventListener('click', function () { window.print(); });
+  $('b-imp-anio').addEventListener('click', function () { window.print(); });
+  $('b-csv-mes').addEventListener('click', function () {
+    if (!ultimoMes) { aviso('Primero espera a que cargue el cierre del mes.'); return; }
+    var m = ultimoMes.d, mm = String(ultimoMes.mes).padStart(2, '0');
+    descargarCsv('cierre-mensual-' + ultimoMes.anio + '-' + mm + '.csv', [
+      ['CIERRE MENSUAL'], ['Mes', MESES[ultimoMes.mes - 1] + ' ' + ultimoMes.anio], [''],
+      ['Concepto', 'Monto'],
+      ['Saldo inicial del mes', n2(m.saldo_inicial)], ['Total de ventas (pedidos del mes)', n2(m.total_ventas)], ['Ventas cobradas', n2(m.ventas_cobradas)],
+      ['Total de compras pagadas', n2(m.total_compras)], ['Total de gastos pagados', n2(m.total_gastos)],
+      ['Ingresos adicionales', n2(m.ingresos_adicionales)], ['Egresos adicionales', n2(m.egresos_adicionales)],
+      ['Cuentas pendientes (por cobrar)', n2(m.cuentas_pendientes)], ['Días con cierre diario', m.dias_registrados || 0],
+      ['Saldo final', n2(m.saldo_final)]]);
+  });
+  $('b-csv-anio').addEventListener('click', function () {
+    if (!ultimoAnio) { aviso('Primero espera a que cargue el cierre del año.'); return; }
+    var a = ultimoAnio.d;
+    var filas = [
+      ['CIERRE ANUAL'], ['Año', ultimoAnio.anio], [''],
+      ['Concepto', 'Monto'],
+      ['Saldo inicial del año', n2(a.saldo_inicial)], ['Ventas del año (pedidos)', n2(a.total_ventas)], ['Ventas cobradas', n2(a.ventas_cobradas)],
+      ['Compras del año', n2(a.total_compras)], ['Gastos del año', n2(a.total_gastos)], ['Total de ingresos', n2(a.total_ingresos)],
+      ['Total de egresos', n2(a.total_egresos)], ['Cuentas pendientes', n2(a.cuentas_pendientes)], ['Utilidad estimada', n2(a.utilidad_estimada)],
+      ['Saldo final del año', n2(a.saldo_final)], [''],
+      ['Mes', 'Cobrado', 'Compras', 'Gastos', 'Saldo final']
+    ];
+    (a.meses || []).forEach(function (m) { filas.push([MESES[m.mes - 1], n2(m.ventas_cobradas), n2(m.total_compras), n2(m.total_gastos), n2(m.saldo_final)]); });
+    descargarCsv('cierre-anual-' + ultimoAnio.anio + '.csv', filas);
+  });
+
+  function arrancar() {
+    if (!VL || !VL.listo) { aviso('No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'); return; }
+    cliente = VL.cliente();
+    VL.sesion().then(function (s) {
+      if (!s) { location.replace('entrar.html'); return; }
+      var hoy = new Date(); var y = hoy.getFullYear();
+      $('in-anio-mes').value = y; $('in-anio').value = y; $('in-mes').value = String(hoy.getMonth() + 1);
+      cargarMes();
+    });
+  }
+  arrancar();
+})();
+</script>
+</body>
+</html>
